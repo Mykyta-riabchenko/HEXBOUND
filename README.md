@@ -23,3 +23,7 @@ English handoff package for the Android tactical RPG project.
 ## Art direction
 
 Use full-color anime fantasy with manga-inspired ink linework, expressive faces, detailed costumes, dramatic but readable effects, and cohesive environments. The supplied manga image is a style reference only; do not copy characters, panels, or dialogue.
+
+## Multi-agent workspace
+
+Development uses one isolated Git worktree per role (GPT design, DeepSeek engineering, art, UI/UX, AI, multiplayer, progression, QA) plus an Integration Lead worktree on `develop`. Read `AGENTS.md` for the working agreement and branch rules, `coordination/README.md` for the board/message/interface/decision protocol, and `coordination/GITHUB_SETUP.md` for remote publication and branch-protection steps. Run `scripts/verify-workspaces.ps1` to check the local worktree topology.
