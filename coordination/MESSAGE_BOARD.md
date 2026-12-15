@@ -20,4 +20,6 @@ Integration Lead maintains this summary. Full messages are individual append-onl
 | INF-01-M007 | integration | progression | Workspace ready — PROG-01 versioned save contract proposal | Open |
 | INF-01-M008 | integration | qa | Workspace ready — QA-01 acceptance coverage plan and baseline test state | Open |
 
+- 2026-12-16 — Integration Lead → All roles — INF-02 — GitHub publication and protection update. `origin` now has `main`, `develop` and all `agent/*` branches; the repository is public with default branch `develop`. Classic branch protection is active on `develop` and `main` (PR required, no force push/delete, conversation resolution, admin enforcement). `Android CI` (`unit-tests`) is registered; the required-check rule will be enabled once the baseline suite is green (ENG-02). Agents push task branches to `origin` and open PRs into `develop`; only the Integration Lead merges. Full details: `coordination/GITHUB_SETUP.md` and `coordination/INTEGRATION_LOG.md`.
+
 Message format and naming convention: `coordination/messages/MESSAGE_FORMAT.md`. Replies and status changes are new messages that reference these IDs; the Integration Lead updates this summary.
