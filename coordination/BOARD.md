@@ -4,7 +4,7 @@ Integration Lead maintains this board. Status values: Planned, Ready, In Progres
 
 | Task ID | Owner | Description | Inputs | Expected output | Dependencies | Acceptance criteria | Status | Target branch |
 |---|---|---|---|---|---|---|---|---|
-| INF-01 | Integration Lead | Establish local Git baseline, branches, worktrees, and communication structure | Existing HEXBOUND workspace and infrastructure brief | Baseline commit, role branches/worktrees, coordination docs | None | All branches and paths verified; existing files preserved | In Progress | develop |
+| INF-01 | Integration Lead | Establish local Git baseline, branches, worktrees, and communication structure | Existing HEXBOUND workspace and infrastructure brief | Baseline commit, role branches/worktrees, coordination docs | None | All branches and paths verified; existing files preserved | Done (local) | develop |
 | ENG-01 | DeepSeek | Implement deterministic battle setup and command resolution using BattleCommand | GDD, COMBAT_RULES, HEX_GRID_SPEC, VERTICAL_SLICE_ACCEPTANCE, core models | Simulation resolver and focused tests | ENG-02 interface review | legal/illegal command scenarios, state/event outputs, deterministic tests pass | Planned | agent/deepseek-engine |
 | ENG-02 | DeepSeek | Reconcile simulation phase, LOS, path, and content contracts | Existing core models and design reviews | Interface proposal in INTERFACES.md | None | Conflicts and compatibility rules documented | Planned | agent/deepseek-engine |
 | AI-01 | AI | Propose legal command selection contract for PvE AI | BattleCommand, COMBAT_RULES | AI interface proposal | ENG-02 | Inputs/outputs and decision observability agreed | Planned | agent/ai |
