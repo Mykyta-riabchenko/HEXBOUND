@@ -5,12 +5,15 @@ Verifies the local HEXBOUND multi-agent Git branch/worktree topology.
 
 .DESCRIPTION
 Checks the shared repository config, required branches, expected linked worktree
-paths, checked-out branch per worktree, clean working trees, the origin URL,
-coordination files and per-role message directories. Exits 0 when every check
-passes and 1 otherwise.
+paths, checked-out branch per worktree, the origin URL, coordination files and
+per-role message directories. Uncommitted changes in a worktree are reported as
+WIP, not as a failure, because agents work in progress inside their own worktrees.
+Exits 0 when every structural check passes and 1 otherwise.
 
 .PARAMETER RepoRoot
-Path to the repository checkout to inspect. Defaults to the parent of this script.
+Any checkout of the repository to inspect through. Defaults to the parent of this
+script. The script resolves all linked worktrees from the shared Git directory, so
+it can be run from the root checkout or from a linked worktree.
 
 .PARAMETER WorktreeBase
 Directory containing the linked role worktrees. Defaults to C:/Users/mykyt/.codex/worktrees.
@@ -58,112 +61,158 @@ function Invoke-GitAt {
     }
 }
 
-# 1. Repository sanity
-$inside = Invoke-GitAt $RepoRoot 'rev-parse' '--is-inside-work-tree'
-if ($inside.ExitCode -ne 0 -or ($inside.Output -join '') -ne 'true') {
-    Add-Failure "Not a Git work tree: $RepoRoot"
-} else {
-    Write-Host "PASS: repository work tree: $RepoRoot"
-}
-
-# 2. Expected branches and worktree paths
-$agentRoles = @('gpt-design', 'deepseek-engine', 'art', 'ui-ux', 'ai', 'multiplayer', 'progression', 'qa')
-$expected = New-Object System.Collections.Generic.List[object]
-$expected.Add([pscustomobject]@{ Branch = 'main';    Path = $RepoRoot.Replace('\', '/') })
-$expected.Add([pscustomobject]@{ Branch = 'develop'; Path = "$WorktreeBase/integration/HEXBOUND" })
-foreach ($role in $agentRoles) {
-    $expected.Add([pscustomobject]@{ Branch = "agent/$role"; Path = "$WorktreeBase/$role/HEXBOUND" })
-}
-
 function Get-NormalizedPath {
     param([string]$Path)
     return $Path.Replace('\', '/').TrimEnd('/')
 }
+
+# 1. Repository sanity
+$inside = Invoke-GitAt $RepoRoot 'rev-parse' '--is-inside-work-tree'
+if ($inside.ExitCode -ne 0 -or ($inside.Output -join '') -ne 'true') {
+    Add-Failure "Not a Git work tree: $RepoRoot"
+    exit 1
+}
+Write-Host "PASS: repository work tree: $RepoRoot"
+
+# 2. Expected topology
+$agentRoles = @('gpt-design', 'deepseek-engine', 'art', 'ui-ux', 'ai', 'multiplayer', 'progression', 'qa')
 
 # 3. Parse worktree list
 $wtResult = Invoke-GitAt $RepoRoot 'worktree' 'list' '--porcelain'
 $worktrees = @()
 if ($wtResult.ExitCode -ne 0) {
     Add-Failure "git worktree list failed: $($wtResult.Output -join ' ')"
-} else {
-    $current = $null
-    foreach ($line in $wtResult.Output) {
-        if ($line -match '^worktree\s+(.+)$') {
-            if ($current) { $worktrees += $current }
-            $current = [pscustomobject]@{ Path = (Get-NormalizedPath $Matches[1]); Branch = $null; Head = $null; Detached = $false; Bare = $false }
-        } elseif ($line -match '^HEAD\s+([0-9a-f]+)$') {
-            if ($current) { $current.Head = $Matches[1] }
-        } elseif ($line -match '^branch\s+refs/heads/(.+)$') {
-            if ($current) { $current.Branch = $Matches[1] }
-        } elseif ($line -eq 'detached') {
-            if ($current) { $current.Detached = $true }
-        } elseif ($line -eq 'bare') {
-            if ($current) { $current.Bare = $true }
-        }
-    }
-    if ($current) { $worktrees += $current }
+    exit 1
 }
+$current = $null
+foreach ($line in $wtResult.Output) {
+    if ($line -match '^worktree\s+(.+)$') {
+        if ($current) { $worktrees += $current }
+        $current = [pscustomobject]@{ Path = (Get-NormalizedPath $Matches[1]); Branch = $null; Head = $null; Detached = $false; Bare = $false; Dirty = @() }
+    } elseif ($line -match '^HEAD\s+([0-9a-f]+)$') {
+        if ($current) { $current.Head = $Matches[1] }
+    } elseif ($line -match '^branch\s+refs/heads/(.+)$') {
+        if ($current) { $current.Branch = $Matches[1] }
+    } elseif ($line -eq 'detached') {
+        if ($current) { $current.Detached = $true }
+    } elseif ($line -eq 'bare') {
+        if ($current) { $current.Bare = $true }
+    }
+}
+if ($current) { $worktrees += $current }
 
-# 4. Required local branches and one worktree per branch
-foreach ($item in $expected) {
-    $ref = Invoke-GitAt $RepoRoot 'show-ref' '--verify' '--quiet' "refs/heads/$($item.Branch)"
+# 4. Every required branch exists locally
+$requiredBranches = @('main', 'develop')
+foreach ($role in $agentRoles) { $requiredBranches += "agent/$role" }
+foreach ($branch in $requiredBranches) {
+    $ref = Invoke-GitAt $RepoRoot 'show-ref' '--verify' '--quiet' "refs/heads/$branch"
     if ($ref.ExitCode -ne 0) {
-        Add-Failure "Missing local branch: $($item.Branch)"
-    }
-    $matchesForBranch = @($worktrees | Where-Object { $_.Branch -eq $item.Branch })
-    if ($matchesForBranch.Count -ne 1) {
-        Add-Failure "Branch $($item.Branch) is checked out in $($matchesForBranch.Count) worktrees (expected 1)"
+        Add-Failure "Missing local branch: $branch"
     }
 }
 
-# 5. Per-worktree checks
-foreach ($item in $expected) {
-    $wt = $worktrees | Where-Object { $_.Branch -eq $item.Branch } | Select-Object -First 1
-    if (-not $wt) { continue }
+# 5. No branch checked out in more than one worktree
+$duplicates = @($worktrees | Where-Object { $_.Branch } | Group-Object Branch | Where-Object { $_.Count -gt 1 })
+foreach ($dup in $duplicates) {
+    Add-Failure "Branch '$($dup.Name)' is checked out in $($dup.Count) worktrees (expected at most 1)"
+}
 
-    if ((Get-NormalizedPath $wt.Path) -ne (Get-NormalizedPath $item.Path)) {
-        Add-Failure "Branch $($item.Branch) is in '$($wt.Path)' but expected '$($item.Path)'"
-    }
-
-    if (-not (Test-Path -LiteralPath $wt.Path -PathType Container)) {
-        Add-Failure "Worktree directory missing for $($item.Branch): $($wt.Path)"
-        continue
-    }
-
-    $headRef = Invoke-GitAt $wt.Path 'symbolic-ref' '--quiet' '--short' 'HEAD'
-    $actualBranch = ($headRef.Output -join '').Trim()
-    if ($headRef.ExitCode -ne 0 -or $actualBranch -ne $item.Branch) {
-        Add-Failure "Worktree '$($wt.Path)' has HEAD '$actualBranch' (expected '$($item.Branch)')"
-    }
-
-    $status = Invoke-GitAt $wt.Path 'status' '--porcelain=v1'
-    $dirty = @($status.Output | Where-Object { $_ -ne '' })
-    if ($dirty.Count -gt 0) {
-        Add-Failure "Worktree '$($wt.Path)' has uncommitted changes: $($dirty -join '; ')"
-    }
-
+function Add-Row {
+    param([string]$Branch, [object]$Worktree)
     $short = ''
-    if ($wt.Head) { $short = $wt.Head.Substring(0, [Math]::Min(7, $wt.Head.Length)) }
-
+    if ($Worktree.Head) { $short = $Worktree.Head.Substring(0, [Math]::Min(7, $Worktree.Head.Length)) }
+    $state = 'Clean'
+    if ($Worktree.Dirty.Count -gt 0) { $state = "WIP ($($Worktree.Dirty.Count))" }
     $script:rows.Add([pscustomobject]@{
-        Branch   = $item.Branch
+        Branch   = $Branch
         Head     = $short
-        Clean    = ($dirty.Count -eq 0)
-        Worktree = $wt.Path
+        State    = $state
+        Worktree = $Worktree.Path
     })
 }
 
-# 6. Unexpected extra worktrees / duplicate branch checkouts
-$knownBranches = @($expected | ForEach-Object { $_.Branch })
+function Test-Worktree {
+    param([object]$Worktree, [string]$Label)
+    if ($Worktree.Detached) {
+        Add-Failure "Detached HEAD in worktree for $Label : $($Worktree.Path)"
+    }
+    if (-not (Test-Path -LiteralPath $Worktree.Path -PathType Container)) {
+        Add-Failure "Worktree directory missing for $Label : $($Worktree.Path)"
+        return $false
+    }
+    $status = Invoke-GitAt $Worktree.Path 'status' '--porcelain=v1'
+    $dirty = @($status.Output | Where-Object { $_ -ne '' })
+    $Worktree.Dirty = $dirty
+    if ($dirty.Count -gt 0) {
+        Write-Host "NOTE: WIP in $($Worktree.Path) : $($dirty -join '; ')"
+    }
+    return $true
+}
+
+# 6. main checkout at the repository root (git lists the main worktree first)
+if ($worktrees.Count -eq 0) {
+    Add-Failure 'git worktree list returned no worktrees'
+    exit 1
+}
+$mainExpected = $worktrees[0].Path
+$mainWt = $worktrees[0]
+if ($mainWt.Branch -ne 'main') {
+    Add-Failure "Root checkout ($mainExpected) is on '$($mainWt.Branch)' (expected 'main')"
+}
+if (Test-Worktree $mainWt 'main') { Add-Row $mainWt.Branch $mainWt }
+
+# 7. integration worktree on develop or a task branch based on develop
+$integrationExpected = Get-NormalizedPath "$WorktreeBase/integration/HEXBOUND"
+$integrationWt = $worktrees | Where-Object { $_.Path -eq $integrationExpected } | Select-Object -First 1
+if (-not $integrationWt) {
+    Add-Failure "Missing integration worktree at $integrationExpected (branch develop)"
+} else {
+    $onDevelop = ($integrationWt.Branch -eq 'develop')
+    $onTaskBranch = ($integrationWt.Branch -like 'task/*')
+    if (-not $onDevelop -and -not $onTaskBranch) {
+        Add-Failure "Integration worktree is on '$($integrationWt.Branch)' (expected 'develop' or a 'task/*' branch)"
+    }
+    if ($onTaskBranch) {
+        $ancestor = Invoke-GitAt $integrationWt.Path 'merge-base' '--is-ancestor' 'develop' 'HEAD'
+        if ($ancestor.ExitCode -ne 0) {
+            Add-Failure "Task branch '$($integrationWt.Branch)' in '$integrationExpected' is not based on 'develop'"
+        }
+    }
+    if (Test-Worktree $integrationWt 'develop') { Add-Row $integrationWt.Branch $integrationWt }
+}
+
+# 8. One worktree per agent role at the expected path, on the role branch or a task branch
+foreach ($role in $agentRoles) {
+    $roleBranch = "agent/$role"
+    $expectedPath = Get-NormalizedPath "$WorktreeBase/$role/HEXBOUND"
+    $wt = $worktrees | Where-Object { $_.Path -eq $expectedPath } | Select-Object -First 1
+    if (-not $wt) {
+        Add-Failure "Missing worktree for $role at $expectedPath"
+        continue
+    }
+    $onRoleBranch = ($wt.Branch -eq $roleBranch)
+    $onTaskBranch = ($wt.Branch -like 'task/*')
+    if (-not $onRoleBranch -and -not $onTaskBranch) {
+        Add-Failure "Worktree '$expectedPath' is on '$($wt.Branch)' (expected '$roleBranch' or a 'task/*' branch)"
+    }
+    if ($onTaskBranch) {
+        $ancestor = Invoke-GitAt $wt.Path 'merge-base' '--is-ancestor' $roleBranch 'HEAD'
+        if ($ancestor.ExitCode -ne 0) {
+            Add-Failure "Task branch '$($wt.Branch)' in '$expectedPath' is not based on '$roleBranch'"
+        }
+    }
+    if (Test-Worktree $wt $role) { Add-Row $wt.Branch $wt }
+}
+
+# 9. Informational notes for any extra worktrees
+$knownPaths = @($mainExpected, $integrationExpected) + @($agentRoles | ForEach-Object { Get-NormalizedPath "$WorktreeBase/$_/HEXBOUND" })
 foreach ($wt in $worktrees) {
-    if ($wt.Detached) {
-        Add-Failure "Detached HEAD worktree found: $($wt.Path)"
-    } elseif ($wt.Branch -and ($knownBranches -notcontains $wt.Branch)) {
+    if ($knownPaths -notcontains $wt.Path) {
         Write-Host "NOTE: additional worktree on branch '$($wt.Branch)': $($wt.Path)"
     }
 }
 
-# 7. Remote URL
+# 10. Remote URL
 $remote = Invoke-GitAt $RepoRoot 'remote' 'get-url' 'origin'
 if ($remote.ExitCode -ne 0) {
     Add-Failure "Remote 'origin' is not configured"
@@ -176,7 +225,7 @@ if ($remote.ExitCode -ne 0) {
     }
 }
 
-# 8. Coordination files and message directories
+# 11. Coordination files and message directories
 $coordFiles = @(
     'AGENTS.md',
     'coordination/README.md',
@@ -204,13 +253,13 @@ foreach ($role in $roles) {
     }
 }
 
-# 9. Report
+# 12. Report
 Write-Host ''
 Write-Host 'Workspace summary:'
 $script:rows | Format-Table -AutoSize | Out-String -Width 240 | Write-Host
 
 if ($script:failures.Count -eq 0) {
-    Write-Host 'RESULT: PASS - all workspace checks passed.'
+    Write-Host 'RESULT: PASS - all workspace structural checks passed.'
     exit 0
 } else {
     Write-Host "RESULT: FAIL - $($script:failures.Count) check(s) failed."
