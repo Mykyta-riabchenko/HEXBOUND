@@ -1,0 +1,31 @@
+Class,Role,Depth,Range,Control,Sustain,Burst,Mobility,Summons,RitualSynergy
+Warrior,Flexible melee,Midline A,1,1,1,2,2,0,2
+Knight,Protector,Frontline,1,1,4,1,1,0,4
+Berserker,Low-HP bruiser,Frontline,1,1,0,4,2,0,2
+Duelist,Single-target specialist,Midline A,1,1,0,4,3,0,2
+Gladiator,Surrounded tank,Frontline,1,2,3,2,1,0,3
+Mage,General caster,Support B,4,1,1,3,1,0,2
+Pyromancer,Zone damage,Support B,4,3,0,4,1,0,3
+Cryomancer,Slow/control,Support B,4,4,1,2,1,0,3
+Stormcaller,Chain damage,Support B,4,2,0,3,1,0,2
+Runologist,Prepared cell control,Support A/B,3,3,1,2,1,0,4
+Assassin,Priority elimination,Midline A,1,2,0,4,4,0,2
+Hunter,Mark/focus,Midline B,5,1,1,3,2,1,4
+Ranger,Lane control,Midline B,4,2,0,3,4,0,3
+Sniper,Long-range precision,Support B,6,0,0,4,0,0,2
+Trapper,Path denial,Midline B,3,3,0,2,1,0,3
+Priest,Healing/cleanse,Support B,4,0,4,1,1,0,3
+Bard,Team buffs,Support A,3,1,3,1,1,0,4
+Alchemist,Debuff/delayed sustain,Midline B,4,2,3,2,1,0,3
+Druid,Roots/healing zones,Support A,3,3,3,1,1,1,4
+Oracle,Foresight/mitigation,Support B,4,2,3,1,1,0,3
+Summoner,Helper control,Support A,4,2,1,2,1,4,3
+Necromancer,Fallen-resource summons,Support B,4,2,2,3,1,4,3
+Puppeteer,Linked manipulation,Midline B,4,3,1,2,3,0,4
+Spirit Medium,Spirit support,Support A,4,2,3,2,1,3,3
+Engineer,Devices/barriers,Support A,3,2,3,2,1,3,4
+Commander,Formation support,Midline B,3,1,3,2,1,0,4
+Strategist,Ally reposition,Midline B,3,2,1,1,4,0,5
+Chronomancer,Initiative control,Support B,4,4,2,1,2,0,3
+Graviturgist,Displacement,Midline B,3,3,1,2,3,0,4
+Ritualist,Ritual specialist,Support B,3,2,2,2,1,0,5

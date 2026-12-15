@@ -1,0 +1,510 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "greybox-0.1.0",
+  "sourceContracts": [
+    "GDD_HEXBOUND.md v1.1",
+    "HEX_GRID_SPEC.md",
+    "COMBAT_RULES.md",
+    "VERTICAL_SLICE_CLASSES.md",
+    "RITUAL_SYSTEM.md",
+    "RITUAL_CATALOG.md (R01, R03)"
+  ],
+  "provisionalValuesNote": "All numeric values are prototype DEFAULT/TO TEST values transcribed from the design contracts. Guard defense bonus (+4) is a clearly provisional placeholder because the contracts require a data-declared Guard modifier but give no number.",
+  "rules": {
+    "charge": {
+      "max": 100,
+      "perActivationCap": 40,
+      "damageDealt": 10,
+      "hpDamageTaken": 8,
+      "defenseUse": 8,
+      "statusOrProtect": 8
+    },
+    "guard": {
+      "defenseBonus": 4,
+      "duration": "end_of_round",
+      "provisional": true
+    },
+    "ritual": {
+      "damageCapPercent": 20,
+      "shieldCapPercent": 25
+    }
+  },
+  "statuses": [
+    {
+      "id": "burning",
+      "name": "Burning",
+      "description": "Takes fire damage at the start of the afflicted unit's activation. Refresh duration, keep strongest magnitude.",
+      "tickPhase": "owner_activation_start",
+      "stackPolicy": "refresh_strongest",
+      "maxStacks": 1,
+      "dispellable": true,
+      "periodic": true,
+      "damageType": "fire"
+    },
+    {
+      "id": "marked",
+      "name": "Marked",
+      "description": "Hunter and allied units deal +3 damage to this target once per attack. Refreshes, no stacking.",
+      "tickPhase": "round_start",
+      "stackPolicy": "refresh",
+      "maxStacks": 1,
+      "dispellable": true,
+      "incomingDamageBonus": 3
+    },
+    {
+      "id": "rooted",
+      "name": "Rooted",
+      "description": "Cannot move voluntarily or be displaced. Actions remain legal.",
+      "tickPhase": "round_start",
+      "stackPolicy": "refresh",
+      "maxStacks": 1,
+      "dispellable": true,
+      "preventsVoluntaryMovement": true,
+      "preventsForcedMovement": true
+    },
+    {
+      "id": "stunned",
+      "name": "Stunned",
+      "description": "May move, but forfeits the main action on its next activation.",
+      "tickPhase": "owner_activation_end",
+      "stackPolicy": "refresh",
+      "maxStacks": 1,
+      "dispellable": true,
+      "skipsMainAction": true
+    },
+    {
+      "id": "frozen",
+      "name": "Frozen",
+      "description": "Skips movement and main action on its next activation.",
+      "tickPhase": "owner_activation_end",
+      "stackPolicy": "refresh",
+      "maxStacks": 1,
+      "dispellable": true,
+      "skipsMainAction": true,
+      "preventsVoluntaryMovement": true,
+      "preventsMainAction": true
+    },
+    {
+      "id": "silenced",
+      "name": "Silenced",
+      "description": "Non-basic abilities are blocked; basic attack and Guard remain legal.",
+      "tickPhase": "round_start",
+      "stackPolicy": "refresh",
+      "maxStacks": 1,
+      "dispellable": true,
+      "blocksNonBasicAbilities": true
+    },
+    {
+      "id": "poison",
+      "name": "Poison",
+      "description": "Periodic damage at round start. Stacks up to 3; each stack keeps its own source and duration.",
+      "tickPhase": "round_start",
+      "stackPolicy": "stack_independent",
+      "maxStacks": 3,
+      "dispellable": true,
+      "periodic": true,
+      "damageType": "poison"
+    },
+    {
+      "id": "bleed",
+      "name": "Bleed",
+      "description": "Physical periodic damage at the start of the afflicted unit's activation. Stacks up to 3.",
+      "tickPhase": "owner_activation_start",
+      "stackPolicy": "stack_independent",
+      "maxStacks": 3,
+      "dispellable": true,
+      "periodic": true,
+      "damageType": "physical"
+    },
+    {
+      "id": "vulnerable",
+      "name": "Vulnerable",
+      "description": "Takes increased damage (magnitude supplied by source data). Refreshes, keeps strongest magnitude.",
+      "tickPhase": "round_start",
+      "stackPolicy": "refresh_strongest",
+      "maxStacks": 1,
+      "dispellable": true,
+      "incomingDamagePercent": 0.25
+    },
+    {
+      "id": "weakened",
+      "name": "Weakened",
+      "description": "Deals reduced damage (magnitude supplied by source data). Refreshes, keeps strongest magnitude.",
+      "tickPhase": "round_start",
+      "stackPolicy": "refresh_strongest",
+      "maxStacks": 1,
+      "dispellable": true,
+      "outgoingDamagePercent": 0.25
+    },
+    {
+      "id": "haste",
+      "name": "Haste",
+      "description": "Initiative/movement bonus supplied by source data. Refreshes, keeps strongest magnitude.",
+      "tickPhase": "round_start",
+      "stackPolicy": "refresh_strongest",
+      "maxStacks": 1,
+      "dispellable": true
+    }
+  ],
+  "abilities": [
+    {
+      "id": "knight.shield_bash",
+      "name": "Shield Bash",
+      "description": "Deal 22 physical damage to an adjacent enemy, push it 1 hex away if legal, and gain 1 Resolve (max 1 per activation).",
+      "kind": "ATTACK",
+      "attackTag": true,
+      "nonBasic": false,
+      "targetType": "ENEMY_UNIT",
+      "minRange": 1,
+      "maxRange": 1,
+      "requiresLos": false,
+      "radius": 0,
+      "targetUnitMin": 1,
+      "targetUnitMax": 1,
+      "resourceCost": 0,
+      "chargeCost": 0,
+      "cooldown": 0,
+      "chargeOnUse": 0,
+      "chargeOnHpDamage": true,
+      "effects": [
+        { "type": "damage", "power": 22, "damageType": "physical", "directSingleTarget": true },
+        { "type": "push", "distance": 1 },
+        { "type": "gain_resource", "amount": 1, "oncePerActivation": true, "condition": "on_hit" }
+      ]
+    },
+    {
+      "id": "knight.intercept",
+      "name": "Intercept",
+      "description": "Cost 1 Resolve. Until your next activation, the first direct single-target hit on the chosen adjacent ally is split: 50% (rounded down) is taken by the Knight. Cooldown 2.",
+      "kind": "DEFENSE",
+      "attackTag": false,
+      "nonBasic": true,
+      "targetType": "ALLY_UNIT",
+      "minRange": 1,
+      "maxRange": 1,
+      "requiresLos": false,
+      "radius": 0,
+      "targetUnitMin": 1,
+      "targetUnitMax": 1,
+      "resourceCost": 1,
+      "chargeCost": 0,
+      "cooldown": 2,
+      "chargeOnUse": 8,
+      "chargeOnHpDamage": false,
+      "effects": [
+        { "type": "intercept", "redirectPercent": 50, "directOnly": true, "requireAdjacent": true, "untilCasterNextActivation": true }
+      ]
+    },
+    {
+      "id": "knight.fortress",
+      "name": "Impenetrable Fortress",
+      "description": "Ultimate (100 charge). Allies within radius 2 gain 24 shield for 1 round; the Knight gains 32 instead. Does not stack: replaces only if the new shield is larger. Cooldown 3.",
+      "kind": "ULTIMATE",
+      "attackTag": false,
+      "nonBasic": true,
+      "targetType": "SELF",
+      "minRange": 0,
+      "maxRange": 0,
+      "requiresLos": false,
+      "radius": 2,
+      "targetUnitMin": 0,
+      "targetUnitMax": 0,
+      "resourceCost": 0,
+      "chargeCost": 100,
+      "cooldown": 3,
+      "chargeOnUse": 0,
+      "chargeOnHpDamage": false,
+      "effects": [
+        { "type": "grant_shield", "radius": 2, "amount": 24, "selfAmount": 32, "durationRounds": 1, "replaceOnlyIfLarger": true }
+      ]
+    },
+    {
+      "id": "pyromancer.fireball",
+      "name": "Fireball",
+      "description": "Deal 18 fire damage to enemies within radius 1 of the target cell and apply Burning (2 ticks, 4 damage). Gain 1 Heat if any target loses HP (max 1 per activation).",
+      "kind": "ATTACK",
+      "attackTag": true,
+      "nonBasic": false,
+      "targetType": "CELL",
+      "minRange": 0,
+      "maxRange": 4,
+      "requiresLos": true,
+      "radius": 1,
+      "centerNotAlly": true,
+      "targetUnitMin": 0,
+      "targetUnitMax": 0,
+      "resourceCost": 0,
+      "chargeCost": 0,
+      "cooldown": 0,
+      "chargeOnUse": 0,
+      "chargeOnHpDamage": true,
+      "effects": [
+        { "type": "damage", "power": 18, "damageType": "fire", "areaEnemies": true },
+        { "type": "apply_status", "statusId": "burning", "durationTicks": 2, "magnitude": 4, "areaEnemies": true },
+        { "type": "gain_resource", "amount": 1, "oncePerActivation": true, "condition": "any_target_lost_hp" }
+      ]
+    },
+    {
+      "id": "pyromancer.flame_mantle",
+      "name": "Flame Mantle",
+      "description": "Cost 1 Heat. Until your next activation, the first adjacent attacker that deals direct HP damage to you takes 8 fire damage and Burning (1 tick, 4 damage). Cooldown 2.",
+      "kind": "DEFENSE",
+      "attackTag": false,
+      "nonBasic": true,
+      "targetType": "SELF",
+      "minRange": 0,
+      "maxRange": 0,
+      "requiresLos": false,
+      "radius": 0,
+      "targetUnitMin": 0,
+      "targetUnitMax": 0,
+      "resourceCost": 1,
+      "chargeCost": 0,
+      "cooldown": 2,
+      "chargeOnUse": 8,
+      "chargeOnHpDamage": false,
+      "effects": [
+        { "type": "retaliate", "power": 8, "damageType": "fire", "statusId": "burning", "durationTicks": 1, "magnitude": 4, "directOnly": true, "requireAdjacent": true, "untilCasterNextActivation": true }
+      ]
+    },
+    {
+      "id": "pyromancer.firestorm",
+      "name": "Firestorm",
+      "description": "Ultimate (100 charge). Enemies within radius 2 of the target cell take 24 fire damage and Burning (2 ticks, 4 damage). Cooldown 3.",
+      "kind": "ULTIMATE",
+      "attackTag": true,
+      "nonBasic": true,
+      "targetType": "CELL",
+      "minRange": 0,
+      "maxRange": 4,
+      "requiresLos": true,
+      "radius": 2,
+      "centerNotAlly": true,
+      "targetUnitMin": 0,
+      "targetUnitMax": 0,
+      "resourceCost": 0,
+      "chargeCost": 100,
+      "cooldown": 3,
+      "chargeOnUse": 0,
+      "chargeOnHpDamage": true,
+      "effects": [
+        { "type": "damage", "power": 24, "damageType": "fire", "areaEnemies": true },
+        { "type": "apply_status", "statusId": "burning", "durationTicks": 2, "magnitude": 4, "areaEnemies": true }
+      ]
+    },
+    {
+      "id": "hunter.marked_shot",
+      "name": "Marked Shot",
+      "description": "Deal 19 physical damage to an enemy in range 5 with LOS and Mark it for 2 rounds. Gain 1 Hunt Mark if the target was not Marked (max 1 per activation).",
+      "kind": "ATTACK",
+      "attackTag": true,
+      "nonBasic": false,
+      "targetType": "ENEMY_UNIT",
+      "minRange": 0,
+      "maxRange": 5,
+      "requiresLos": true,
+      "radius": 0,
+      "targetUnitMin": 1,
+      "targetUnitMax": 1,
+      "resourceCost": 0,
+      "chargeCost": 0,
+      "cooldown": 0,
+      "chargeOnUse": 0,
+      "chargeOnHpDamage": true,
+      "effects": [
+        { "type": "damage", "power": 19, "damageType": "physical", "directSingleTarget": true },
+        { "type": "apply_status", "statusId": "marked", "durationTicks": 2, "magnitude": 0 },
+        { "type": "gain_resource", "amount": 1, "oncePerActivation": true, "condition": "target_was_unmarked_before" }
+      ]
+    },
+    {
+      "id": "hunter.faithful_companion",
+      "name": "Faithful Companion",
+      "description": "Cost 1 Hunt Mark. An ally in range 3 (including yourself) reduces the next direct single-target damage instance by 12, until that ally's next activation. Cooldown 2.",
+      "kind": "DEFENSE",
+      "attackTag": false,
+      "nonBasic": true,
+      "targetType": "ALLY_UNIT",
+      "minRange": 0,
+      "maxRange": 3,
+      "requiresLos": false,
+      "radius": 0,
+      "targetUnitMin": 1,
+      "targetUnitMax": 1,
+      "resourceCost": 1,
+      "chargeCost": 0,
+      "cooldown": 2,
+      "chargeOnUse": 8,
+      "chargeOnHpDamage": false,
+      "effects": [
+        { "type": "ward", "amount": 12, "directOnly": true, "untilTargetNextActivation": true }
+      ]
+    },
+    {
+      "id": "hunter.the_hunt",
+      "name": "The Hunt",
+      "description": "Ultimate (100 charge). Select 1-3 Marked enemies in range 5 with LOS. The companion deals 20 physical damage to each, then removes Marked. Cooldown 3.",
+      "kind": "ULTIMATE",
+      "attackTag": true,
+      "nonBasic": true,
+      "targetType": "ENEMY_UNITS",
+      "minRange": 0,
+      "maxRange": 5,
+      "requiresLos": true,
+      "radius": 0,
+      "targetUnitMin": 1,
+      "targetUnitMax": 3,
+      "requiresStatus": "marked",
+      "resourceCost": 0,
+      "chargeCost": 100,
+      "cooldown": 3,
+      "chargeOnUse": 0,
+      "chargeOnHpDamage": true,
+      "effects": [
+        { "type": "damage", "power": 20, "damageType": "physical", "directSingleTarget": true },
+        { "type": "remove_status", "statusId": "marked" }
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "id": "knight",
+      "name": "Knight",
+      "role": "Protector / bodyguard",
+      "tags": ["protector", "martial", "frontline"],
+      "stats": { "hp": 100, "attack": 20, "defense": 14, "movement": 3, "speed": 8 },
+      "growth": { "hpPerLevel": 8, "attackPerLevel": 2, "defensePerLevel": 1, "skillScalePerLevel": 0.08 },
+      "resource": { "id": "resolve", "name": "Resolve", "cap": 3, "initial": 0, "chargeInitial": 0, "chargeMax": 100 },
+      "abilityIds": ["knight.shield_bash", "knight.intercept", "knight.fortress"],
+      "passives": [
+        {
+          "id": "knight.shieldwall",
+          "name": "Shieldwall",
+          "description": "+2 Defense per adjacent living ally, maximum +6.",
+          "type": "adjacent_ally_defense",
+          "perAlly": 2,
+          "max": 6
+        },
+        {
+          "id": "knight.resolve_trigger",
+          "name": "Resolve",
+          "description": "Gain 1 Resolve when an adjacent ally takes HP damage, maximum once per round. Shield-only damage grants nothing.",
+          "type": "adjacent_ally_hp_damage_resolve",
+          "amount": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "id": "pyromancer",
+      "name": "Pyromancer",
+      "role": "Ranged area damage / zone pressure",
+      "tags": ["fire", "caster", "elemental"],
+      "stats": { "hp": 82, "attack": 23, "defense": 7, "movement": 3, "speed": 10 },
+      "growth": { "hpPerLevel": 8, "attackPerLevel": 2, "defensePerLevel": 1, "skillScalePerLevel": 0.08 },
+      "resource": { "id": "heat", "name": "Heat", "cap": 3, "initial": 0, "chargeInitial": 0, "chargeMax": 100 },
+      "abilityIds": ["pyromancer.fireball", "pyromancer.flame_mantle", "pyromancer.firestorm"],
+      "passives": [
+        {
+          "id": "pyromancer.kindling",
+          "name": "Kindling",
+          "description": "Deal +4 damage with an attack to a target that currently has Burning (once per target per action).",
+          "type": "bonus_vs_status",
+          "statusId": "burning",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "hunter",
+      "name": "Hunter",
+      "role": "Ranged mark-and-focus specialist",
+      "tags": ["hunter", "ranged", "tracker"],
+      "stats": { "hp": 88, "attack": 21, "defense": 9, "movement": 3, "speed": 11 },
+      "growth": { "hpPerLevel": 8, "attackPerLevel": 2, "defensePerLevel": 1, "skillScalePerLevel": 0.08 },
+      "resource": { "id": "hunt_marks", "name": "Hunt Marks", "cap": 3, "initial": 0, "chargeInitial": 0, "chargeMax": 100 },
+      "abilityIds": ["hunter.marked_shot", "hunter.faithful_companion", "hunter.the_hunt"],
+      "passives": [
+        {
+          "id": "hunter.pack_tactics",
+          "name": "Pack Tactics",
+          "description": "Marked targets take +3 damage from Hunter and allied attacks (once per attack). +1 Speed while any enemy is Marked.",
+          "type": "speed_while_enemy_has_status",
+          "statusId": "marked",
+          "bonus": 1
+        },
+        {
+          "id": "hunter.pack_tactics_team_bonus",
+          "name": "Pack Tactics (team bonus)",
+          "description": "Technical documentation entry: the +3 team bonus is applied by the shared Marked status definition and is not applied twice.",
+          "type": "mark_team_bonus",
+          "statusId": "marked",
+          "amount": 3
+        }
+      ]
+    }
+  ],
+  "rituals": [
+    {
+      "id": "ritual.ember_arc",
+      "name": "Ember Arc",
+      "description": "QUICK (R01). Two adjacent allies, the first with the fire tag; each pays 1 Heat. Choose one enemy within 4 of either participant and with LOS from the first: 16 fire damage (capped at 20% max HP) and Burning (1 tick, 4 damage).",
+      "kind": "QUICK",
+      "participantCount": 2,
+      "participantTags": ["fire", "any"],
+      "patternType": "adjacent_pair_connected",
+      "costType": "fixed_resource",
+      "costResource": "heat",
+      "costAmount": 1,
+      "cooldownRounds": 2,
+      "effectType": "ritual_damage_status",
+      "power": 16,
+      "damageType": "fire",
+      "statusId": "burning",
+      "statusDurationTicks": 1,
+      "statusMagnitude": 4,
+      "targetRange": 4,
+      "losFromFirst": true,
+      "damageCapPercent": 20
+    },
+    {
+      "id": "ritual.bulwark_oath",
+      "name": "Bulwark Oath",
+      "description": "QUICK (R03). Three allies in a unit triangle, the first with the protector tag; each pays 1 of their own class resource. Choose up to 3 allies within 2 of the triangle center: grant 14 shield (capped at 25% max HP) through the next round.",
+      "kind": "QUICK",
+      "participantCount": 3,
+      "participantTags": ["protector", "any", "any"],
+      "patternType": "unit_triangle",
+      "costType": "class_resource",
+      "costResource": "class",
+      "costAmount": 1,
+      "cooldownRounds": 2,
+      "effectType": "ritual_triangle_shield",
+      "shieldAmount": 14,
+      "shieldDurationTicks": 2,
+      "areaRadius": 2.0,
+      "maxShieldTargets": 3
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "ashen_marches_greybox",
+      "name": "Ashen Marches — Greybox Skirmish",
+      "description": "3v3 mirror sparring match using the three starter classes. Encounter/enemy stat tables are not yet approved, so the greybox AI controls the same classes under the same rules. No campaign rewards are granted.",
+      "arenaId": "ashen_marches",
+      "rulesetNote": "Greybox technical spike. Encounter data, campaign progression, equipment items and final balance are not part of this scenario.",
+      "teams": {
+        "A": [
+          { "id": "a.knight", "name": "Knight", "classId": "knight", "q": 4, "r": 2, "level": 1 },
+          { "id": "a.pyromancer", "name": "Pyromancer", "classId": "pyromancer", "q": 3, "r": 2, "level": 1 },
+          { "id": "a.hunter", "name": "Hunter", "classId": "hunter", "q": 3, "r": 3, "level": 1 }
+        ],
+        "B": [
+          { "id": "b.knight", "name": "Knight", "classId": "knight", "q": 5, "r": 2, "level": 1 },
+          { "id": "b.pyromancer", "name": "Pyromancer", "classId": "pyromancer", "q": 6, "r": 2, "level": 1 },
+          { "id": "b.hunter", "name": "Hunter", "classId": "hunter", "q": 6, "r": 1, "level": 1 }
+        ]
+      }
+    }
+  ]
+}

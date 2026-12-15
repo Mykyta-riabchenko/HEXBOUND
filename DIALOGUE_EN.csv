@@ -1,0 +1,17 @@
+ID,Context,Speaker,Text_EN
+DLG_PRO_01,Prologue,Tactician,The pattern ends here. The breach begins beyond the ridge.
+DLG_PRO_02,Prologue,Warden,Then we hold this waystation until the last traveler is clear.
+DLG_PRO_03,Prologue,Tactician,Show me where the lines meet. We can make a path.
+DLG_AM_01,Ashen Marches intro,Warden,The watchfires are burning out of order. Someone changed the signal.
+DLG_AM_02,Ashen Marches outro,Wayfarer,The shard steadies the road. This breach was opened from our side.
+DLG_GW_01,Glasswood intro,Wayfarer,The roots are sick, but they are still trying to protect the wells.
+DLG_GW_02,Glasswood outro,Warden,The shard calms the grove. Its records point north, to the Archive.
+DLG_FA_01,Frozen Archive intro,Archivist Echo,This memory is not mine. Yet I have guarded it for a thousand returns.
+DLG_FA_02,Frozen Archive outro,Tactician,The same hand marked every shrine. The final pattern waits below.
+DLG_HC_01,Hollow Cathedral intro,Refrain Conductor,The old boundary kept the world safe by keeping its wounds in place.
+DLG_HC_02,Hollow Cathedral mid-battle,Refrain Conductor,Break the anchors if you must. You cannot stop time from asking why.
+DLG_HC_03,Hollow Cathedral outro,Tactician,We will repair the boundary together, and let every region choose its path.
+DLG_BOSS_AM_01,Cinder Marshal intro,Cinder Marshal,This road was my charge. I will not let the fire pass.
+DLG_BOSS_GW_01,Glasswood Heart intro,Wayfarer,The grove is striking at the fear it cannot understand.
+DLG_BOSS_FA_01,Archivist intro,Archivist Echo,If I let go, will the memory still be true?
+DLG_BOSS_HC_01,Conductor outro,Refrain Conductor,Then let the living decide what the future remembers.
