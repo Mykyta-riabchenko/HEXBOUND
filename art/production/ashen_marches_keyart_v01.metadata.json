@@ -1,0 +1,17 @@
+{
+  "asset_id": "ashen_marches_keyart_v01",
+  "prompt_id": "1c9849e9-1851-46f2-bb8e-ce64229f9f5e",
+  "checkpoint": "animagine-xl-4.0.safetensors",
+  "width": 1152,
+  "height": 648,
+  "seed": 821543,
+  "steps": 32,
+  "cfg": 6.0,
+  "sampler": "dpmpp_2m",
+  "scheduler": "karras",
+  "positive_prompt": "masterpiece, best quality, highly detailed original anime fantasy environment key art, wide 16:9 landscape establishing shot of the Ashen Marches, a basalt plateau and ancient ruined fortress at dusk, broken standards, ember seams in dark stone, distant volcanic ridges and drifting ash, strong layered depth, dramatic but calm cinematic composition, deep blue green shadows balanced by warm amber ember light, fine organic ink accents and selectively crosshatched shadow textures, rich full color, premium tactical RPG campaign menu background, generous uncluttered negative space across the left third for title and menu, no people, no characters, no readable marks",
+  "negative_prompt": "text, letters, logo, watermark, signature, people, character, face, portrait, UI, interface, buttons, flat cartoon, vector, chibi, lowres, blurry, bad perspective, cluttered foreground, oversaturated glow, modern city, copied existing franchise",
+  "reference_use": "Owner-provided manga images were used as high-level style reference only; this environment image contains no reference characters or copied setting.",
+  "status": "rejected",
+  "review": "Generated a row of seven ornate shield-like objects with pseudo-text labels instead of the requested environment; do not integrate."
+}
