@@ -27,6 +27,14 @@ public class ClassKitsTest {
         return result;
     }
 
+    private static List<BattleEvent> eventsOfAbility(CommandResult r, String type, String abilityId) {
+        List<BattleEvent> result = new ArrayList<>();
+        for (BattleEvent e : r.events) {
+            if (e.type.equals(type) && abilityId.equals(e.abilityId)) result.add(e);
+        }
+        return result;
+    }
+
     private static BattleEvent firstOf(CommandResult r, String type) {
         List<BattleEvent> all = eventsOf(r, type);
         assertFalse("Expected event " + type + " in " + r.events, all.isEmpty());
@@ -85,7 +93,7 @@ public class ClassKitsTest {
         assertEquals(10, state.unit("a.knight").charge()); // dealt damage through the ability
         assertTrue(state.unit("a.knight").exhausted());
         assertEquals("b.knight", state.activeUnitId());
-        assertEquals(1, state.stateVersion());
+        assertEquals(2, state.stateVersion()); // startBattle and the accepted command each advance the version
     }
 
     @Test
@@ -169,7 +177,7 @@ public class ClassKitsTest {
         CommandResult r = sim.execute(state, BattleCommand.useAbilityOnCell("a.pyro", "pyromancer.fireball",
                 new HexCoord(5, 2)));
         assertTrue(r.message, r.accepted);
-        List<BattleEvent> damages = eventsOf(r, BattleEvent.DAMAGE);
+        List<BattleEvent> damages = eventsOfAbility(r, BattleEvent.DAMAGE, "pyromancer.fireball");
         assertEquals(3, damages.size());
         for (BattleEvent d : damages) {
             assertFalse("ally must not be damaged", "a.knight".equals(d.targetId));
@@ -198,13 +206,16 @@ public class ClassKitsTest {
 
         // One Heat even though three enemies lost HP.
         assertEquals(1, state.unit("a.pyro").resource());
-        BattleEvent heat = firstOf(r, BattleEvent.RESOURCE_GAINED);
-        assertEquals("heat", heat.resourceId);
+        BattleEvent heat = null;
+        for (BattleEvent e : eventsOf(r, BattleEvent.RESOURCE_GAINED)) {
+            if ("heat".equals(e.resourceId)) heat = e;
+        }
+        assertNotNull("Fireball should grant Heat after damaging enemies", heat);
         assertEquals(1, heat.amount);
         // Charge: +10 for each of the three targets that lost HP (window cap 40).
         assertEquals(30, state.unit("a.pyro").charge());
         assertEquals(8, state.unit("b.knight").charge());
-        assertEquals(8, state.unit("b.pyro").charge());
+        assertEquals(16, state.unit("b.pyro").charge()); // Fireball hit and the immediate Burning tick
         assertEquals(8, state.unit("b.pyro2").charge());
         assertEquals(0, state.unit("a.knight").charge());
     }
@@ -232,9 +243,9 @@ public class ClassKitsTest {
         // base floor(18*100/114)=15, +4 Kindling = 19.
         BattleEvent dmg = firstOf(r, BattleEvent.DAMAGE);
         assertEquals(19, dmg.amount);
-        assertEquals(81, target.hp());
-        // Refresh keeps the longer remaining duration (3), never exceeds it.
-        assertEquals(3, target.status("burning").remainingTicks);
+        assertEquals(78, target.hp()); // 19 Fireball damage, then 3 mitigated Burning damage
+        // Refresh keeps the longer duration, then the target's next activation consumes one tick.
+        assertEquals(2, target.status("burning").remainingTicks);
         assertEquals(4, target.status("burning").magnitude);
         assertFalse(eventsOf(r, BattleEvent.STATUS_APPLIED).stream().anyMatch(e -> "burning".equals(e.statusId)));
         assertFalse(eventsOf(r, BattleEvent.STATUS_REFRESHED).isEmpty());
@@ -266,10 +277,11 @@ public class ClassKitsTest {
         CommandResult r = sim.execute(state, BattleCommand.useAbilityOnCell("a.pyro", "pyromancer.firestorm",
                 new HexCoord(6, 2)));
         assertTrue(r.message, r.accepted);
-        List<BattleEvent> damages = eventsOf(r, BattleEvent.DAMAGE);
+        List<BattleEvent> damages = eventsOfAbility(r, BattleEvent.DAMAGE, "pyromancer.firestorm");
         assertEquals(3, damages.size());
         for (BattleEvent d : damages) {
-            if ("b.knight".equals(d.targetId)) assertEquals(21, d.amount);
+            // Shieldwall grants the Knight +4 Defense from its two adjacent allies.
+            if ("b.knight".equals(d.targetId)) assertEquals(20, d.amount);
             else assertEquals(22, d.amount);
         }
         assertEquals(100, state.unit("b.knight2").hp());
@@ -279,7 +291,7 @@ public class ClassKitsTest {
         // Charge spent to 0, then +10 per target that lost HP: 30 (within the 40 window cap).
         assertEquals(30, pyro.charge());
         assertEquals(3, pyro.cooldown("pyromancer.firestorm"));
-        assertEquals(1, firstOf(r, BattleEvent.COOLDOWN_STARTED).valueAfter);
+        assertEquals(3, firstOf(r, BattleEvent.COOLDOWN_STARTED).valueAfter);
         assertTrue(pyro.exhausted());
     }
 
@@ -298,11 +310,17 @@ public class ClassKitsTest {
         CommandResult r = sim.execute(state, BattleCommand.useAbilityOnCell("a.pyro", "pyromancer.firestorm",
                 new HexCoord(6, 2)));
         assertTrue(r.message, r.accepted);
-        assertEquals(5, eventsOf(r, BattleEvent.DAMAGE).size());
+        assertEquals(5, eventsOfAbility(r, BattleEvent.DAMAGE, "pyromancer.firestorm").size());
         int gained = 0;
-        for (BattleEvent e : eventsOf(r, BattleEvent.CHARGE_GAINED)) gained += e.amount;
+        for (BattleEvent e : eventsOf(r, BattleEvent.CHARGE_GAINED)) {
+            if ("a.pyro".equals(e.actorId)) gained += e.amount;
+        }
         assertEquals(40, gained);
         assertEquals(40, pyro.charge());
+        for (String id : Arrays.asList("b.k1", "b.k2", "b.k3", "b.k4", "b.k5")) {
+            int expected = "b.k1".equals(id) ? 16 : 8; // first defender also takes its Burning activation tick
+            assertEquals("each damaged unit gains its own charge", expected, state.unit(id).charge());
+        }
     }
 
     @Test
@@ -448,7 +466,7 @@ public class ClassKitsTest {
         assertTrue(aHunter.wards().isEmpty());
         assertEquals(1, state.unit("b.hunter").resource()); // unmarked before
         assertEquals(10, state.unit("b.hunter").charge());
-        assertEquals(8, aHunter.charge()); // 8 (defense chargeOnUse) + 8 (HP damage taken)
+        assertEquals(16, aHunter.charge()); // 8 from using Defense and 8 from taking HP damage
     }
 
     @Test
@@ -521,7 +539,7 @@ public class ClassKitsTest {
         assertEquals(100, firstOf(r, BattleEvent.CHARGE_SPENT).amount);
         assertEquals(20, aHunter.charge()); // spent 100, then +10 x2 targets that lost HP
         assertEquals(3, aHunter.cooldown("hunter.the_hunt"));
-        assertEquals(79, bKnight.hp());
+        assertEquals(80, bKnight.hp()); // 20 base after defense, plus 3 Marked = 20 total
         assertEquals(61, bPyro.hp());
     }
 

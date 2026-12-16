@@ -476,6 +476,10 @@ public final class BattleSimulation {
             if (!unit.isAlive()) break;
             if (!unit.statuses().contains(inst)) continue;
             StatusDef def = content.status(inst.statusId);
+            // Round-start statuses do not retroactively consume a duration tick
+            // in the same round they were applied. Activation-timed effects such
+            // as Burning and Frozen still resolve at the owner's next activation.
+            if (StatusDef.PHASE_ROUND_START.equals(phase) && inst.appliedRound >= state.round) continue;
             if (!phase.equals(def.tickPhase)) continue;
             if (def.periodic) {
                 UnitState source = inst.sourceUnitId == null ? null : state.unit(inst.sourceUnitId);
@@ -1206,7 +1210,7 @@ public final class BattleSimulation {
 
         // 2. Ward: reduces the next direct single-target instance on the warded unit.
         if (spec.directSingleTarget && spec.allowWard && !target.wards().isEmpty()) {
-            WardEffect ward = target.wards().remove(0);
+            WardEffect ward = target.wards.remove(0);
             int absorbed = Math.min(ward.amount, damage);
             damage -= absorbed;
             emit(state, ev(state, BattleEvent.WARD_TRIGGERED)
