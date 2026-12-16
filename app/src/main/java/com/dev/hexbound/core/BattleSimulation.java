@@ -69,7 +69,8 @@ public final class BattleSimulation {
             int maxHp = cls.baseHp + cls.hpPerLevel * levels;
             int attack = cls.baseAttack + cls.attackPerLevel * levels;
             int defense = cls.baseDefense + cls.defensePerLevel * levels;
-            int resource = clamp(cls.resourceInitial, 0, cls.resourceCap);
+            int resource = clamp(spec.resourceInitial < 0 ? cls.resourceInitial : spec.resourceInitial,
+                    0, cls.resourceCap);
             int charge = clamp(cls.chargeInitial, 0, Math.min(cls.chargeMax, content.rules.chargeMax));
             UnitState unit = new UnitState(spec.id, spec.name, cls.id, spec.side, spec.level, spec.cell(),
                     maxHp, attack, defense, cls.baseMovement, cls.baseSpeed,

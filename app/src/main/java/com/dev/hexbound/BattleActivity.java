@@ -44,6 +44,7 @@ public final class BattleActivity extends Activity {
     private LocalCampaignStore campaignStore;
     private CampaignProgress campaignProgress = CampaignProgress.empty();
     private boolean resultRecordedForBattle;
+    private String activeScenarioId = SCENARIO_ID;
     private BattleSimulation simulation;
     private BattleState battle;
     private GameView gameView;
@@ -96,7 +97,12 @@ public final class BattleActivity extends Activity {
     }
 
     private void startBattle() {
-        battle = simulation.createBattle(SCENARIO_ID);
+        startBattle(SCENARIO_ID);
+    }
+
+    private void startBattle(String scenarioId) {
+        activeScenarioId = scenarioId;
+        battle = simulation.createBattle(activeScenarioId);
         resultRecordedForBattle = false;
         CommandResult start = simulation.startBattle(battle);
         if (!start.accepted) {
@@ -198,8 +204,11 @@ public final class BattleActivity extends Activity {
             if (event.getAction() != android.view.MotionEvent.ACTION_UP) return true;
             if (screen == Screen.HOME) {
                 if (canvas.startButton.contains(event.getX(), event.getY())) startBattle();
+                else if (canvas.ritualPracticeButton.contains(event.getX(), event.getY())) {
+                    startBattle("ember_arc_practice");
+                }
             } else if (screen == Screen.RESULTS) {
-                if (canvas.rematchButton.contains(event.getX(), event.getY())) startBattle();
+                if (canvas.rematchButton.contains(event.getX(), event.getY())) startBattle(activeScenarioId);
                 else if (canvas.homeButton.contains(event.getX(), event.getY())) restartToHome();
             } else if (screen == Screen.BATTLE) {
                 canvas.handleBattleTap(event.getX(), event.getY(), battle, content, simulation);
@@ -222,6 +231,7 @@ public final class BattleActivity extends Activity {
         private final android.graphics.Paint paint = new android.graphics.Paint(3);
         private final float density;
         private final Rect startButton = new Rect();
+        private final Rect ritualPracticeButton = new Rect();
         private final Rect rematchButton = new Rect();
         private final Rect homeButton = new Rect();
         private final Rect[] actionButtons = new Rect[6];
@@ -287,18 +297,24 @@ public final class BattleActivity extends Activity {
                     14 * unit, MUTED, false, true);
             text(c, "3 heroes. One battlefield. Every move matters.", width * .5f, height * .51f,
                     16 * unit, TEXT, false, true);
-            float bw = Math.min(290 * unit, width * .52f);
-            float bh = 58 * unit;
-            startButton.set((width - bw) / 2, height * .62f, (width + bw) / 2, height * .62f + bh);
+            float bw = Math.min(250 * unit, width * .36f);
+            float bh = 54 * unit;
+            float gap = 12 * unit;
+            float buttonTop = height * .60f;
+            startButton.set(width * .5f - gap / 2 - bw, buttonTop,
+                    width * .5f - gap / 2, buttonTop + bh);
+            ritualPracticeButton.set(width * .5f + gap / 2, buttonTop,
+                    width * .5f + gap / 2 + bw, buttonTop + bh);
             button(c, startButton, "START SPARRING", BLUE, TEXT, true);
-            text(c, "Offline • 3 vs 3 • turn-based", width * .5f, height * .62f + bh + 29 * unit,
+            button(c, ritualPracticeButton, "RITUAL PRACTICE", PANEL, TEXT, false);
+            text(c, "Offline • 3 vs 3 • turn-based", width * .5f, buttonTop + bh + 29 * unit,
                     12 * unit, MUTED, false, true);
             if (campaignProgress.lastOutcome != null) {
                 String outcome = "SIDE_A_VICTORY".equals(campaignProgress.lastOutcome) ? "Victory"
                         : "SIDE_B_VICTORY".equals(campaignProgress.lastOutcome) ? "Defeat" : "Draw";
                 text(c, "Last sparring: " + outcome + "   •   Cleared: "
                                 + campaignProgress.clearedScenarioIds.size(),
-                        width * .5f, height * .62f + bh + 51 * unit, 11 * unit, MUTED, false, true);
+                        width * .5f, buttonTop + bh + 51 * unit, 11 * unit, MUTED, false, true);
             }
         }
 
@@ -445,10 +461,13 @@ public final class BattleActivity extends Activity {
                 logY += 13 * unit;
             }
             if (!notice.isEmpty()) {
-                text(c, notice, x, height - footer - 16 * unit, 8.5f * unit, TEXT, false, false);
+                text(c, fitText(c, notice, right - x - 10 * unit, 8.5f * unit),
+                        x, height - footer - 16 * unit, 8.5f * unit, TEXT, false, false);
             }
             if (preview != null && preview.legal) {
-                text(c, preview.lines.isEmpty() ? preview.message : preview.lines.get(0), x,
+                int detailIndex = ritualMode && preview.lines.size() > 1 ? 1 : 0;
+                String detail = preview.lines.isEmpty() ? preview.message : preview.lines.get(detailIndex);
+                text(c, fitText(c, detail, right - x - 10 * unit, 8 * unit), x,
                         height - footer - 3 * unit, 8 * unit, GOLD, false, false);
             }
             drawInitiative(c, state, x, right, header);

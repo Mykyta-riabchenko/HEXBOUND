@@ -177,7 +177,8 @@ public final class ContentLoader {
                     JSONObject uo = arr.getJSONObject(u);
                     units.add(new ScenarioDef.UnitSpec(
                             uo.getString("id"), uo.getString("name"), uo.getString("classId"),
-                            uo.getInt("q"), uo.getInt("r"), uo.optInt("level", 1), side));
+                            uo.getInt("q"), uo.getInt("r"), uo.optInt("level", 1), side,
+                            uo.has("resourceInitial") ? uo.getInt("resourceInitial") : -1));
                 }
             }
             ScenarioDef scenario = new ScenarioDef(

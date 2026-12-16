@@ -187,7 +187,7 @@ public class HexGridTest {
     @Test
     public void contentLoadsWithExpectedIds() {
         assertNotNull(TestContent.CONTENT);
-        assertEquals("greybox-0.1.0", TestContent.CONTENT.contentVersion);
+        assertEquals("greybox-0.2.0", TestContent.CONTENT.contentVersion);
         assertEquals(9, TestContent.CONTENT.abilities.size());
         assertEquals(3, TestContent.CONTENT.classes.size());
         assertEquals(2, TestContent.CONTENT.rituals.size());

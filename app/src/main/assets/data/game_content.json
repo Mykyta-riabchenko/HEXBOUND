@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "greybox-0.1.0",
+  "contentVersion": "greybox-0.2.0",
   "sourceContracts": [
     "GDD_HEXBOUND.md v1.1",
     "HEX_GRID_SPEC.md",
@@ -503,6 +503,25 @@
           { "id": "b.knight", "name": "Knight", "classId": "knight", "q": 5, "r": 2, "level": 1 },
           { "id": "b.pyromancer", "name": "Pyromancer", "classId": "pyromancer", "q": 6, "r": 2, "level": 1 },
           { "id": "b.hunter", "name": "Hunter", "classId": "hunter", "q": 6, "r": 1, "level": 1 }
+        ]
+      }
+    },
+    {
+      "id": "ember_arc_practice",
+      "name": "Ember Arc — Ritual Practice",
+      "description": "A short practice battle that demonstrates a legal QUICK ritual using the authored Ember Arc recipe.",
+      "arenaId": "ashen_marches",
+      "rulesetNote": "Practice fixture only: the two Pyromancers start with the one Heat each required by Ember Arc so the existing ritual can be previewed and resolved without changing combat rules or campaign rewards.",
+      "teams": {
+        "A": [
+          { "id": "a.pyromancer", "name": "Pyromancer", "classId": "pyromancer", "q": 3, "r": 2, "level": 1, "resourceInitial": 1 },
+          { "id": "a.pyromancer2", "name": "Pyromancer Adept", "classId": "pyromancer", "q": 4, "r": 2, "level": 1, "resourceInitial": 1 },
+          { "id": "a.knight", "name": "Knight", "classId": "knight", "q": 3, "r": 3, "level": 1 }
+        ],
+        "B": [
+          { "id": "b.pyromancer", "name": "Ash Pyromancer", "classId": "pyromancer", "q": 6, "r": 2, "level": 1 },
+          { "id": "b.knight", "name": "Ash Knight", "classId": "knight", "q": 6, "r": 3, "level": 1 },
+          { "id": "b.knight2", "name": "Ash Guard", "classId": "knight", "q": 7, "r": 2, "level": 1 }
         ]
       }
     }

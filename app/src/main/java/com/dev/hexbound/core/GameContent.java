@@ -143,6 +143,11 @@ public final class GameContent {
                 if (!classes.containsKey(u.classId)) {
                     throw new IllegalArgumentException("Scenario " + s.id + " references unknown class " + u.classId);
                 }
+                ClassDef unitClass = classes.get(u.classId);
+                if (u.resourceInitial > unitClass.resourceCap) {
+                    throw new IllegalArgumentException("Scenario " + s.id + " gives " + u.id
+                            + " more resource than its class cap");
+                }
             }
         }
     }

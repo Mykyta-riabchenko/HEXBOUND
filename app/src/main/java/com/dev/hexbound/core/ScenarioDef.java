@@ -13,8 +13,15 @@ public final class ScenarioDef {
         public final int r;
         public final int level;
         public final HexGrid.Side side;
+        /** Optional scenario-only resource override; -1 uses the class default. */
+        public final int resourceInitial;
 
         public UnitSpec(String id, String name, String classId, int q, int r, int level, HexGrid.Side side) {
+            this(id, name, classId, q, r, level, side, -1);
+        }
+
+        public UnitSpec(String id, String name, String classId, int q, int r, int level,
+                        HexGrid.Side side, int resourceInitial) {
             this.id = id;
             this.name = name;
             this.classId = classId;
@@ -22,6 +29,7 @@ public final class ScenarioDef {
             this.r = r;
             this.level = level;
             this.side = side;
+            this.resourceInitial = resourceInitial;
         }
 
         public HexCoord cell() {
