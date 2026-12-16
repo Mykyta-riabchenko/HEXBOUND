@@ -66,10 +66,10 @@ The detailed path ownership table, reserved namespaces and interface-change proc
 - Start from your role branch in your own worktree. Bring in integrated work with `git fetch origin` and `git merge origin/develop` (or `git merge develop` while working locally) before branching.
 - Create a task branch named `task/<task-id>-<short-name>` off your role branch, e.g. `task/ENG-01-battle-resolver`. Never work directly on `main`, `develop` or a shared role branch for task changes.
 - Commit only your work with clear messages. Do not commit build outputs, `local.properties`, credentials or IDE files.
-- Push your role and task branches to `origin` once GitHub publication is enabled (`coordination/GITHUB_SETUP.md`). Until then, commits remain local in your worktree.
+- Push your role and task branches to `origin` (GitHub publication is enabled; see `coordination/GITHUB_SETUP.md`). Never commit credentials, tokens, `local.properties`, build outputs or IDE files.
 - Open one pull request per task targeting `develop` (never directly into `main`) using `.github/PULL_REQUEST_TEMPLATE.md`. Every PR must describe: what changed, why it changed, files affected, task ID, tests performed with exact commands and outcomes, remaining limitations, and dependencies on other agents.
-- Only the Integration Lead merges completed work into `develop`; `main` receives release merges from `develop`. Never force-push shared branches (`main`, `develop`, `agent/*`) or delete `main`/`develop`.
-- Required CI check: `unit-tests` from `.github/workflows/android-ci.yml`. The Integration Lead merges only when required checks pass on the PR head.
+- Only the Integration Lead merges completed work into `develop`; `main` receives release merges from `develop`. Never force-push shared branches (`main`, `develop`, `agent/*`) or delete `main`/`develop`. Both `develop` and `main` are protected: pull requests are required, force pushes and deletions are blocked, and administrators are enforced. Consequently even the Integration Lead updates shared coordination files through an Integration Lead `task/INF-...` branch and PR.
+- CI check: `unit-tests` from `.github/workflows/android-ci.yml` runs on every PR and on pushes to `develop`/`main`. The required-check rule is pending until the baseline test suite is green (ENG-02); meanwhile the Integration Lead must not merge a PR with failing tests except an explicitly documented baseline/infrastructure repair.
 
 ## Validation and release
 
