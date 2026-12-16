@@ -1,92 +1,91 @@
 # GitHub Publication and Protection Setup
 
-Status as of 2026-12-16: **not configured on GitHub**. This machine has no usable GitHub credentials for `github.com` and no `gh` CLI, so the work below requires the repository owner's authenticated access.
+Last updated: 2026-12-16 (after PR #3 CI fix and PR #1 Art integration were merged into `develop`).
 
-Bootstrap evidence:
+## Current status
 
-- `origin` is configured in the shared repository config as `https://github.com/Mykyta-riabchenko/HEXBOUND.git`.
-- `git ls-remote origin` exits 0 with no output: the remote is reachable and advertises no branches or tags (empty repository).
-- `git push --dry-run origin main` reports `* [new branch] main -> main`; a dry run does not publish anything.
-- `gh` is not on PATH; `git credential fill` for `github.com` returned no username or password; no SSH keys are present in `C:/Users/mykyt/.ssh`; unauthenticated `https://api.github.com/repos/Mykyta-riabchenko/HEXBOUND` and the web page returned HTTP 404 from this environment.
-- Therefore no branches have been pushed and no branch protection/ruleset exists. Do not report otherwise until verified with the commands in step 6.
+| Item | State | Evidence |
+|---|---|---|
+| Repository | `Mykyta-riabchenko/HEXBOUND`, **public** (owner changed visibility from private to public on 2026-12-16) | GitHub API `visibility=public` |
+| Default branch | `develop` | GitHub API `default_branch=develop` |
+| Remote branches | `main`, `develop`, all eight `agent/*` branches, plus task branches pushed by their owners (e.g. `task/ART-01-vector-pipeline`; task branches are deleted or left as history after merge per convention) | `git ls-remote --heads origin` |
+| Branch protection `develop` | **Applied** (classic protection) | `GET /repos/Mykyta-riabchenko/HEXBOUND/branches/develop/protection` |
+| Branch protection `main` | **Applied** (classic protection) | `GET /repos/Mykyta-riabchenko/HEXBOUND/branches/main/protection` |
+| Required review | 0 approvals while `Mykyta-riabchenko` is the only account with write access (see note below) | protection payload |
+| Force pushes / deletions | Blocked on `develop` and `main` | protection payload |
+| Required status check | **Temporarily not enforced** (`contexts: []`) until a green `unit-tests` run exists on the baseline; PR-only merge, conversation resolution and enforcement are active | protection payload |
+| GitHub Actions | Enabled; `Android CI` workflow active; job/check name `unit-tests` | `GET /repos/.../actions/workflows` |
+| CI green on baseline | **No** — the workflow environment is fixed (all setup steps pass on GitHub), but the preserved WIP `ClassKitsTest` still fails 8 of 41 unit tests (see CI history below) | workflow run logs |
 
-## 1. Publish the branches
+### What was applied programmatically
 
-From the root checkout or any worktree with the shared repository config:
+Using the stored GitHub credential of `Mykyta-riabchenko` (no token is stored in the repository):
 
-```powershell
-git push -u origin main
-git push -u origin develop
-git push -u origin agent/gpt-design agent/deepseek-engine agent/art agent/ui-ux agent/ai agent/multiplayer agent/progression agent/qa
-git fetch origin
-git branch -vv
-```
+1. `PATCH /repos/Mykyta-riabchenko/HEXBOUND` with `{"default_branch":"develop"}` — the remote was created with `task/ART-01-vector-pipeline` as HEAD after the first push; default is now the integration branch.
+2. `PUT /repos/Mykyta-riabchenko/HEXBOUND/branches/develop/protection` and `.../branches/main/protection` with `.github/branch-protection/develop.json` and `main.json`.
+3. `PATCH .../required_status_checks` with `{"strict":true,"contexts":[]}` on both branches while the baseline tests are being repaired; `unit-tests` will be re-added with the same endpoint once a green run exists.
 
-If Git Credential Manager prompts, sign in as a GitHub account with write access to `Mykyta-riabchenko/HEXBOUND`. Do not commit credentials or tokens into the repository.
+When the repository was private on GitHub Free, every protection/ruleset API call returned HTTP 403: `"Upgrade to GitHub Pro or make this repository public to enable this feature."` The owner then made the repository public, and the same calls returned HTTP 200.
 
-Optional: set `develop` as the default branch in GitHub (Settings -> General -> Default branch) so new pull requests default to integration. If `main` stays default, authors must still select `develop` as the PR base (`AGENTS.md` requires it).
+### CI history
 
-## 2. Recommended protections
+| When | Run | Result |
+|---|---|---|
+| Bootstrap, private repo | pushes of `main`/`develop`/`agent/*` at `55098c3` | no workflow was registered and no run was created |
+| 2026-12-15T23:45Z | temporary probe workflow on `task/INF-02-ci-probe` (branch deleted afterwards) | Probe passed: confirms Actions runners/minutes work |
+| 2026-12-15T23:46Z | `Android CI` run 1 (PR #1, Art) and run 2 (PR #2, closed probe) | Failed at step `Set up Android SDK`: `android-actions/setup-android@v3` ran `sdkmanager tools`, which failed with `Warning: Failed to find package 'tools'` |
+| 2026-12-16 | PR #3, run `49678144347` (`task/INF-02-ci-workflow`, `aef5ea6`) | **Environment steps all passed** (SDK locate, licenses, build-tools 36.0.0 + platform 37 install, Gradle setup); tests ran: **41 tests completed, 8 failed**, all `ClassKitsTest` baseline WIP. PR #3 merged into `develop` as `5988e34`. |
+| 2026-12-16 | PR #1 (Art, `f631b3c`) | Merged into `develop` as `a00c0c8` after review (prototype SVG pipeline/assets only). Its old branch-head check had failed at SDK setup before the fix; merged without a green `unit-tests` only because the check is not required yet and the PR changes no code/tests. |
+| 2026-12-16 | push runs on `develop` (`5988e34`, `a00c0c8`) | Run `49678535509` for `5988e34` was cancelled when the next push started (expected `cancel-in-progress` concurrency). Run `49678760040` for `a00c0c8` (develop head after PR #1 merge) passed setup and ran unit tests: **41 tests completed, 8 failed** (`ClassKitsTest` baseline), BUILD FAILED; debug APK upload skipped. |
 
-| Setting | `main` | `develop` | `agent/*` |
-|---|---|---|---|
-| Require pull request before merging | Yes | Yes | No (role branches receive pushes from their owner's worktree) |
-| Required approving reviews | 0 (see note) | 0 (see note) | - |
-| Dismiss stale approvals | Yes | Yes | - |
-| Require status check `unit-tests` | Yes, strict (branch up to date) | Yes, strict (branch up to date) | No |
-| Require conversation resolution | Yes | Yes | - |
-| Block force pushes | Yes | Yes | Recommended (agents should never rewrite shared history) |
-| Block deletions | Yes | Yes | Recommended |
-| Include administrators / enforce | Yes for checks | Yes for checks | - |
-| Linear history | Optional | Optional | - |
+Workflow registration note: the workflow file was present in the tree from the first push and passed `actionlint`, but GitHub did not register it while the repository was private and the first push created the repository. It registered once the repository was public and PR activity occurred. If a future workflow edit does not appear under Actions, push a commit to a branch/PR and re-check `GET /repos/.../actions/workflows`.
 
-**Single-account note:** GitHub does not let an author approve their own pull request. While `Mykyta-riabchenko` is the only account with write access, setting required approvals to 1 would make `develop` and `main` impossible to merge. The payloads in `.github/branch-protection/` therefore require a pull request, a green `unit-tests` check, conversation resolution, and block force pushes/deletions, with `required_approving_review_count: 0`. Raise it to `1` as soon as a second reviewer account has write access, and update `.github/branch-protection/*.json` in the same change.
+## Remaining actions
 
-**Agents do not merge.** Required checks and PR-only merges protect against accidents. The rule that only the Integration Lead merges into `develop` is enforced by process (`AGENTS.md`) and by restricting who has write access if the owner adds collaborators.
+### Automatic follow-up (Integration Lead, after green baseline)
 
-**Plan limits:** On GitHub Free, classic branch protection and rulesets can be unavailable or limited for private repositories. If the API returns 403/422 because of the plan, do not purchase or change repository visibility without the owner's decision. Record the limitation here, keep the CI check active on every PR, and enforce the same rules manually until the plan or visibility allows it. Do not enable settings that make the repository unmergeable.
-
-## 3. Configure through the GitHub web UI
-
-1. Open `https://github.com/Mykyta-riabchenko/HEXBOUND/settings/rules` (Rules -> Rulesets -> New ruleset -> New branch ruleset) or Settings -> Branches (classic protection).
-2. Create a ruleset targeting `main` with the settings in the table above. Set the required check to `unit-tests`.
-3. Create the equivalent ruleset targeting `develop`.
-4. Optionally create a lightweight ruleset targeting `agent/*` that blocks deletions and force pushes only.
-5. Settings -> Actions -> General: ensure Actions are enabled. Allow GitHub Actions to run the bundled workflow; no third-party secrets are required.
-6. The `unit-tests` check only appears in the check picker after the workflow has run at least once. Push or open a draft PR first, let `Android CI` run, then set the required check.
-
-## 4. Configure with `gh` CLI after `gh auth login`
-
-Run from the repository root (Git Bash/WSL/pwsh with `gh` installed):
+Once `Android CI` / `unit-tests` passes on `develop`:
 
 ```bash
-gh api --method PUT repos/Mykyta-riabchenko/HEXBOUND/branches/main/protection \
-  --input .github/branch-protection/main.json
-gh api --method PUT repos/Mykyta-riabchenko/HEXBOUND/branches/develop/protection \
-  --input .github/branch-protection/develop.json
+gh api --method PATCH repos/Mykyta-riabchenko/HEXBOUND/branches/develop/protection/required_status_checks \
+  --input .github/branch-protection/required-status-checks.json
+gh api --method PATCH repos/Mykyta-riabchenko/HEXBOUND/branches/main/protection/required_status_checks \
+  --input .github/branch-protection/required-status-checks.json
 ```
 
-Before enabling the required check, publish the branches and confirm one `Android CI` run exists:
+(Equivalent raw API call: `PATCH .../required_status_checks` with the payload file, which contains `{"strict": true, "contexts": ["unit-tests"]}`.) Until then, `unit-tests` is informational on PRs: the Integration Lead must not merge a PR with a failing `unit-tests` check except an explicitly documented baseline-repair PR.
+
+**Branch-protection operational note:** because `develop` and `main` require pull requests and enforce admins, the Integration Lead can no longer push coordination/status edits directly to `develop`. Use an Integration Lead task branch (e.g. `task/INF-02-status-update`) and merge it via PR, then fast-forward the local integration worktree (`git fetch origin; git checkout develop; git merge --ff-only origin/develop`). `main` receives release PRs from `develop` only. This was verified when PR #3 (`5988e34`) and PR #1 (`a00c0c8`) were merged through the API and the integration worktree fast-forwarded to `origin/develop`.
+
+### Owner decisions / manual steps
+
+1. **Visibility:** the repository is public because branch protection on a private repository requires GitHub Pro. If it must become private again without upgrading, GitHub-side protections and rulesets will stop working (the API returns 403); decide whether to upgrade the plan or accept local/process-only enforcement. Do not change visibility without that decision.
+2. **Second reviewer:** GitHub does not let an author approve their own pull request. While `Mykyta-riabchenko` is the only account with write access, required approvals stay `0`. When a second reviewer account exists, update `required_approving_review_count` to `1` in `.github/branch-protection/*.json`, re-apply the payloads, and require review.
+3. **Collaborator permissions:** only accounts that should push to `agent/*` branches or the repo need write access. Keep the owner as admin. No collaborator or deploy key has been added by this setup.
+4. **Optional:** set Actions -> General -> "Require approval for first-time contributors" if external contributors are allowed to open PRs that run workflows.
+
+## Reference: `gh` commands
 
 ```bash
-gh workflow run android-ci.yml --ref develop
-gh run list --workflow android-ci.yml
-```
-
-## 5. CI notes and known baseline state
-
-- Workflow: `.github/workflows/android-ci.yml`, job/check name `unit-tests`. It runs `./gradlew :app:testDebugUnitTest :app:assembleDebug` on `ubuntu-latest` with JDK 25 and Android platform 37, and uploads the unit test report and debug APK artifacts.
-- The workflow has never executed on GitHub because the repository has not been pushed. Treat it as a draft until the first remote run. The SDK package names (`platforms;android-37.0`, `build-tools;36.0.0`) mirror the local SDK; the install step falls back to `platforms;android-37` and then to Gradle SDK auto-download with accepted licenses.
-- The preserved baseline contains in-progress `ClassKitsTest` failures from engineering WIP. The first CI run is expected to fail until DeepSeek fixes them on a task branch. Do not mark `unit-tests` as a required check until it has produced at least one run, and do not hide failures with `continue-on-error`.
-- The Gradle wrapper `gradlew` must be executable in Git for Linux runners; this is stored in the index (`100644` -> `100755`) and the workflow also runs `chmod +x ./gradlew` as a safeguard.
-
-## 6. Verify GitHub-side setup
-
-```bash
-git ls-remote --heads origin
-gh run list --workflow android-ci.yml --limit 5
-gh api repos/Mykyta-riabchenko/HEXBOUND/branches/main/protection
+gh auth login
+gh api repos/Mykyta-riabchenko/HEXBOUND --jq '{default_branch, visibility, private}'
 gh api repos/Mykyta-riabchenko/HEXBOUND/branches/develop/protection
+gh api repos/Mykyta-riabchenko/HEXBOUND/branches/main/protection
+gh run list --workflow android-ci.yml --limit 5
+gh pr list --state open
 ```
 
-Record the results in `coordination/INTEGRATION_LOG.md`, update `INF-02` on `coordination/BOARD.md`, and update `coordination/DECISIONS.md` C-08/C-09 statuses.
+To apply the full protection payloads again (for example after changing the review count):
+
+```bash
+gh api --method PUT repos/Mykyta-riabchenko/HEXBOUND/branches/develop/protection --input .github/branch-protection/develop.json
+gh api --method PUT repos/Mykyta-riabchenko/HEXBOUND/branches/main/protection --input .github/branch-protection/main.json
+```
+
+## CI workflow notes
+
+- Workflow: `.github/workflows/android-ci.yml`, job/check name `unit-tests`, runs on `pull_request` and `push` to `develop`/`main`, on `ubuntu-latest` with JDK 25.
+- It uses the Android SDK preinstalled on the GitHub-hosted runner (`ANDROID_HOME`), installs `build-tools;36.0.0` and platform 37 through `sdkmanager`, and relies on Gradle SDK auto-download as fallback.
+- It runs `./gradlew :app:testDebugUnitTest :app:assembleDebug` and uploads the unit test report and debug APK artifacts. Failures are never hidden with `continue-on-error`.
+- `gradlew` is stored executable (`100755`) in the Git index, and the workflow also runs `chmod +x ./gradlew`.
+- The first PR run should be inspected for SDK package names (`platforms;android-37.0` vs `platforms;android-37`) and for real test failures vs workflow/environment failures; record findings in `INTEGRATION_LOG.md`.

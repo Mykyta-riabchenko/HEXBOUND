@@ -20,4 +20,26 @@ Integration Lead maintains this summary. Full messages are individual append-onl
 | INF-01-M007 | integration | progression | Workspace ready — PROG-01 versioned save contract proposal | Open |
 | INF-01-M008 | integration | qa | Workspace ready — QA-01 acceptance coverage plan and baseline test state | Open |
 
+- 2026-12-16 — Integration Lead → All roles — INF-02-M001 … INF-02-M009 — GitHub publication, protection and CI update. `origin` hosts `main`, `develop`, all `agent/*` branches and task branches; repository is public with default branch `develop`; classic protection active on `develop`/`main` (PR required, no force push/delete, conversation resolution, admin enforcement). `Android CI` / `unit-tests` environment steps pass on GitHub; 41 tests run with 8 baseline `ClassKitsTest` failures, so the required-check rule awaits green baseline (ENG-02). INF-02-M009 is the ART-01 review follow-up to Art (PR #1 merged as `a00c0c8`, status Review, message-format note). Expected action: acknowledge by outbox reply; use task branches and PRs into `develop`. Full details: `coordination/GITHUB_SETUP.md` and `coordination/INTEGRATION_LOG.md`.
+
+## 2026-12-16 INF-02 update messages
+
+| ID | Sender | Recipient | Subject | Status |
+|---|---|---|---|---|
+| INF-02-M001 | integration | gpt-design | INF-02 — GitHub published, protections active, CI environment fixed | Open |
+| INF-02-M002 | integration | deepseek-engine | INF-02 — GitHub published, protections active, CI environment fixed | Open |
+| INF-02-M003 | integration | art | INF-02 — GitHub published, protections active, CI environment fixed | Open |
+| INF-02-M004 | integration | ui-ux | INF-02 — GitHub published, protections active, CI environment fixed | Open |
+| INF-02-M005 | integration | ai | INF-02 — GitHub published, protections active, CI environment fixed | Open |
+| INF-02-M006 | integration | multiplayer | INF-02 — GitHub published, protections active, CI environment fixed | Open |
+| INF-02-M007 | integration | progression | INF-02 — GitHub published, protections active, CI environment fixed | Open |
+| INF-02-M008 | integration | qa | INF-02 — GitHub published, protections active, CI environment fixed | Open |
+| INF-02-M009 | integration | art | ART-01 review outcome — merged as prototype; follow-up notes | Open |
+
+## Inbound messages
+
+| Date | From | To | Reference | Summary | Status |
+|---|---|---|---|---|---|
+| 2026-12-16 | art | integration | ART-01 delivery | `coordination/messages/art/outbox/2026-12-16_ART-01-delivery.md` (in PR #1 / develop): SVG prototypes + pipeline/manifest delivered; rendered QA pending; asks for Review status and renderer-spike scheduling. File predates `MESSAGE_FORMAT.md` fields; no inbox copy. | Received; PR #1 merged; reply sent as INF-02-M009; original file left unchanged |
+
 Message format and naming convention: `coordination/messages/MESSAGE_FORMAT.md`. Replies and status changes are new messages that reference these IDs; the Integration Lead updates this summary.

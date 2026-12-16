@@ -29,16 +29,30 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Locate Android SDK tools
+        run: |
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER="$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -n 1 || true)"
+          fi
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found; expected the GitHub-hosted runner Android SDK" >&2
+            exit 1
+          fi
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          echo "Using sdkmanager: $SDKMANAGER"
+          echo "ANDROID_HOME=${ANDROID_HOME:-<unset>} ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-<unset>}"
 
       - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
+        run: yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
 
       - name: Install Android SDK platform and build tools
         run: |
-          sdkmanager "build-tools;36.0.0" > /dev/null
-          sdkmanager "platforms;android-37.0" > /dev/null || sdkmanager "platforms;android-37" > /dev/null || echo "Platform package not found by name; relying on Gradle SDK auto-download."
+          "$SDKMANAGER" "build-tools;36.0.0" > /dev/null
+          "$SDKMANAGER" "platforms;android-37.0" > /dev/null || "$SDKMANAGER" "platforms;android-37" > /dev/null || {
+            echo "Platform android-37 not installed by package name; relying on Gradle SDK auto-download."
+            "$SDKMANAGER" --list 2>/dev/null | grep -i "platforms;android-37" | head -n 5 || true
+          }
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
