@@ -1,0 +1,17 @@
+{
+  "asset_id": "ashen_marches_keyart_v03",
+  "prompt_id": "54745fb8-7763-4b5b-87b8-7793f583bd17",
+  "checkpoint": "animagine-xl-4.0.safetensors",
+  "width": 1152,
+  "height": 648,
+  "seed": 821545,
+  "steps": 36,
+  "cfg": 5.5,
+  "sampler": "dpmpp_2m",
+  "scheduler": "karras",
+  "positive_prompt": "masterpiece, best quality, highly detailed original anime fantasy landscape key art, empty uninhabited volcanic battlefield region called the Ashen Marches, one continuous wide 16:9 establishing shot, large unmistakable ancient fortress ruins with broken towers and collapsed walls on the far right ridge, broken banners on ruined stone ramparts, black basalt plain in foreground with a few thin glowing ember seams, layered distant volcanic mountains, dramatic clouded dusk sky, empty landscape with absolutely no beings, no traveler, no silhouettes, broad uncluttered open sky and dim valley on the left third for title, natural perspective, deep atmospheric depth, sophisticated fantasy RPG campaign menu illustration, crisp organic ink accents and selectively crosshatched shadow textures, rich full color, deep teal slate shadows, restrained amber sunset",
+  "negative_prompt": "person, people, human, humanoid, traveler, warrior, soldier, silhouette, creature, animal, text, letters, glyphs, labels, logo, watermark, signature, shield, weapon, armor, artifact, inventory item, icon, emblem, crest, repeated object lineup, product sheet, item sheet, character sheet, UI, buttons, face, portrait, lowres, blurry, flat cartoon, vector, modern city, copied franchise",
+  "reference_use": "Owner-provided manga images used as high-level linework/style reference only; original fantasy landscape, no copied setting or characters.",
+  "status": "concept_candidate",
+  "review": "Empty, coherent volcanic landscape with strong warm-cool contrast and no visible text or characters; intended fortress ruins are absent, so it remains a general Ashen Marches environment candidate pending in-game composition review."
+}

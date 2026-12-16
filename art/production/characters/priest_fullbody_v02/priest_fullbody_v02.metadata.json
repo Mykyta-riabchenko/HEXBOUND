@@ -1,0 +1,18 @@
+{
+  "asset_id": "priest_fullbody_v02",
+  "prompt_id": "f4a9775d-43ef-482e-8f50-d129fd580693",
+  "checkpoint": "animagine-xl-4.0.safetensors",
+  "width": 832,
+  "height": 1216,
+  "seed": 821564,
+  "steps": 36,
+  "cfg": 5.8,
+  "sampler": "dpmpp_2m",
+  "scheduler": "karras",
+  "positive_prompt": "masterpiece, best quality, highly detailed original full-color anime manga fantasy character illustration, solo, alone, exactly one person, one subject only, an adult male Priest from a tactical fantasy RPG, full-body centered portrait from head to boots, no other characters at any scale, mature gentle face with expressive compassionate eyes, short silver hair and one fine braid at temple, dignified upright support stance, layered ivory vestments over practical light armor, deep teal sash, fine warm gold embroidery and prayer beads, one compact crescent lantern relic held at chest height with soft warm healing glow, distinctive clear silhouette, very detailed face, eyes, hair and cloth construction, organic black ink contours with varied line weight, fine directional cross-hatching in folds and shadows, richly textured materials, refined full-color cel shading, warm white, soft gold and muted teal palette, plain warm off-white studio background, original design, no existing franchise references",
+  "negative_prompt": "multiple people, group, crowd, twin, duplicate character, background person, small person, child, chibi, monochrome, grayscale, black and white, copied character, known franchise, giant cross, paladin armor, text, letters, labels, logo, watermark, signature, flat cartoon, vector, 3d render, photo, extra limbs, extra fingers, deformed hands, cropped feet, out of frame, cluttered background",
+  "reference_use": "Owner-provided manga images used as high-level linework and facial-expression style reference only; original character.",
+  "runtime_ready": false,
+  "status": "concept_candidate",
+  "review": "Single full-body priest with a warm ivory/teal palette and detailed environment framing. It omitted the specified lantern relic and includes long vestment tails; use as narrative concept only until redesigned for battle-scale readability."
+}

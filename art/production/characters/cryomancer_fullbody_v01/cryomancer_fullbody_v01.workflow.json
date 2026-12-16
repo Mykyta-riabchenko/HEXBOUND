@@ -1,0 +1,86 @@
+{
+  "1": {
+    "inputs": {
+      "ckpt_name": "animagine-xl-4.0.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple"
+  },
+  "2": {
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "masterpiece, best quality, highly detailed original full-color anime fantasy character concept, adult female Cryomancer class, full body head-to-toe with boots visible, tall lean silhouette, expressive ice-blue eyes, long silver-blue hair braided over one shoulder with loose directional strands, poised side-on control stance, layered deep navy coat-robes with asymmetrical short mantle, pale icy cyan piping and frost-etched bracers, one hand shaping three small crystalline ice shards, compact crystal focus held in the other hand, no giant staff, clean readable silhouette, detailed face and hands, organic variable ink contours, selective cross-hatched shadows, refined cel shading, cold blue-white highlights with restrained violet shadow, plain cool off-white studio background, original design, not based on any existing character"
+    },
+    "class_type": "CLIPTextEncode"
+  },
+  "3": {
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "monochrome, grayscale, black and white, copied character, known franchise, wizard staff, fire, shield, text, letters, labels, logo, watermark, signature, chibi, flat cartoon, vector, 3d render, photo, extra limbs, extra fingers, deformed hands, cropped feet, out of frame, cluttered background"
+    },
+    "class_type": "CLIPTextEncode"
+  },
+  "4": {
+    "inputs": {
+      "width": 832,
+      "batch_size": 1,
+      "height": 1216
+    },
+    "class_type": "EmptyLatentImage"
+  },
+  "5": {
+    "inputs": {
+      "positive": [
+        "2",
+        0
+      ],
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "model": [
+        "1",
+        0
+      ],
+      "latent_image": [
+        "4",
+        0
+      ],
+      "seed": 821562,
+      "cfg": 6.0,
+      "negative": [
+        "3",
+        0
+      ],
+      "denoise": 1.0,
+      "steps": 32
+    },
+    "class_type": "KSampler"
+  },
+  "6": {
+    "inputs": {
+      "vae": [
+        "1",
+        2
+      ],
+      "samples": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "VAEDecode"
+  },
+  "7": {
+    "inputs": {
+      "images": [
+        "6",
+        0
+      ],
+      "filename_prefix": "HEXBOUND/production/characters/cryomancer_fullbody_v01/cryomancer_fullbody_v01"
+    },
+    "class_type": "SaveImage"
+  }
+}

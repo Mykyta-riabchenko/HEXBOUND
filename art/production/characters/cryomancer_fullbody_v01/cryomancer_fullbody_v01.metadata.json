@@ -1,0 +1,18 @@
+{
+  "asset_id": "cryomancer_fullbody_v01",
+  "prompt_id": "376a49a3-afd4-4a90-bc9d-20e0018b54dc",
+  "checkpoint": "animagine-xl-4.0.safetensors",
+  "width": 832,
+  "height": 1216,
+  "seed": 821562,
+  "steps": 32,
+  "cfg": 6.0,
+  "sampler": "dpmpp_2m",
+  "scheduler": "karras",
+  "positive_prompt": "masterpiece, best quality, highly detailed original full-color anime fantasy character concept, adult female Cryomancer class, full body head-to-toe with boots visible, tall lean silhouette, expressive ice-blue eyes, long silver-blue hair braided over one shoulder with loose directional strands, poised side-on control stance, layered deep navy coat-robes with asymmetrical short mantle, pale icy cyan piping and frost-etched bracers, one hand shaping three small crystalline ice shards, compact crystal focus held in the other hand, no giant staff, clean readable silhouette, detailed face and hands, organic variable ink contours, selective cross-hatched shadows, refined cel shading, cold blue-white highlights with restrained violet shadow, plain cool off-white studio background, original design, not based on any existing character",
+  "negative_prompt": "monochrome, grayscale, black and white, copied character, known franchise, wizard staff, fire, shield, text, letters, labels, logo, watermark, signature, chibi, flat cartoon, vector, 3d render, photo, extra limbs, extra fingers, deformed hands, cropped feet, out of frame, cluttered background",
+  "reference_use": "Owner-provided manga images used as high-level linework and facial-expression style reference only; original character.",
+  "runtime_ready": false,
+  "status": "concept_candidate",
+  "review": "Clear cold palette and control-caster silhouette with an expressive face. The model added a tall crystal staff despite the prompt; background is not transparent. Keep as concept only and review against the final class kit."
+}

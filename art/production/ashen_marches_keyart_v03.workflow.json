@@ -1,0 +1,86 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "animagine-xl-4.0.safetensors"
+    }
+  },
+  "2": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "masterpiece, best quality, highly detailed original anime fantasy landscape key art, empty uninhabited volcanic battlefield region called the Ashen Marches, one continuous wide 16:9 establishing shot, large unmistakable ancient fortress ruins with broken towers and collapsed walls on the far right ridge, broken banners on ruined stone ramparts, black basalt plain in foreground with a few thin glowing ember seams, layered distant volcanic mountains, dramatic clouded dusk sky, empty landscape with absolutely no beings, no traveler, no silhouettes, broad uncluttered open sky and dim valley on the left third for title, natural perspective, deep atmospheric depth, sophisticated fantasy RPG campaign menu illustration, crisp organic ink accents and selectively crosshatched shadow textures, rich full color, deep teal slate shadows, restrained amber sunset",
+      "clip": [
+        "1",
+        1
+      ]
+    }
+  },
+  "3": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "person, people, human, humanoid, traveler, warrior, soldier, silhouette, creature, animal, text, letters, glyphs, labels, logo, watermark, signature, shield, weapon, armor, artifact, inventory item, icon, emblem, crest, repeated object lineup, product sheet, item sheet, character sheet, UI, buttons, face, portrait, lowres, blurry, flat cartoon, vector, modern city, copied franchise",
+      "clip": [
+        "1",
+        1
+      ]
+    }
+  },
+  "4": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "height": 648,
+      "width": 1152,
+      "batch_size": 1
+    }
+  },
+  "5": {
+    "class_type": "KSampler",
+    "inputs": {
+      "positive": [
+        "2",
+        0
+      ],
+      "seed": 821545,
+      "model": [
+        "1",
+        0
+      ],
+      "negative": [
+        "3",
+        0
+      ],
+      "latent_image": [
+        "4",
+        0
+      ],
+      "steps": 36,
+      "sampler_name": "dpmpp_2m",
+      "denoise": 1.0,
+      "cfg": 5.5,
+      "scheduler": "karras"
+    }
+  },
+  "6": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "5",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    }
+  },
+  "7": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "HEXBOUND/production/ashen_marches_keyart_v03",
+      "images": [
+        "6",
+        0
+      ]
+    }
+  }
+}

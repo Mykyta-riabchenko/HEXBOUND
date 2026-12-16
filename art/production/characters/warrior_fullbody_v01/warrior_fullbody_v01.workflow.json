@@ -1,0 +1,86 @@
+{
+  "1": {
+    "inputs": {
+      "ckpt_name": "animagine-xl-4.0.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple"
+  },
+  "2": {
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "masterpiece, best quality, highly detailed original full-color anime fantasy character concept, adult male Warrior class, full body head-to-toe with boots visible, compact powerful athletic build, alert expressive eyes and distinct tousled auburn hair, agile forward-leaning stance with no shield, practical layered charcoal scale armor and leather, one bold clay-red sash streaming short behind him, bronze rivets and hand wraps, curved single-edged sword held low in one hand, subtle momentum trail of red cloth and dust, readable clean silhouette, detailed face and hands, organic variable ink contours, selective cross-hatched shadows, refined cel shading, warm ember and muted bronze accents, plain warm off-white studio background, original design, not based on any existing character"
+    },
+    "class_type": "CLIPTextEncode"
+  },
+  "3": {
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "monochrome, grayscale, black and white, copied character, known franchise, knight, shield, helmet hiding face, text, letters, labels, logo, watermark, signature, chibi, flat cartoon, vector, 3d render, photo, extra limbs, extra fingers, deformed hands, cropped feet, out of frame, cluttered background"
+    },
+    "class_type": "CLIPTextEncode"
+  },
+  "4": {
+    "inputs": {
+      "width": 832,
+      "batch_size": 1,
+      "height": 1216
+    },
+    "class_type": "EmptyLatentImage"
+  },
+  "5": {
+    "inputs": {
+      "positive": [
+        "2",
+        0
+      ],
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "model": [
+        "1",
+        0
+      ],
+      "latent_image": [
+        "4",
+        0
+      ],
+      "seed": 821561,
+      "cfg": 6.0,
+      "negative": [
+        "3",
+        0
+      ],
+      "denoise": 1.0,
+      "steps": 32
+    },
+    "class_type": "KSampler"
+  },
+  "6": {
+    "inputs": {
+      "vae": [
+        "1",
+        2
+      ],
+      "samples": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "VAEDecode"
+  },
+  "7": {
+    "inputs": {
+      "images": [
+        "6",
+        0
+      ],
+      "filename_prefix": "HEXBOUND/production/characters/warrior_fullbody_v01/warrior_fullbody_v01"
+    },
+    "class_type": "SaveImage"
+  }
+}

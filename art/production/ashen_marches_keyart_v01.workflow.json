@@ -1,0 +1,86 @@
+{
+  "1": {
+    "inputs": {
+      "ckpt_name": "animagine-xl-4.0.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple"
+  },
+  "2": {
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "masterpiece, best quality, highly detailed original anime fantasy environment key art, wide 16:9 landscape establishing shot of the Ashen Marches, a basalt plateau and ancient ruined fortress at dusk, broken standards, ember seams in dark stone, distant volcanic ridges and drifting ash, strong layered depth, dramatic but calm cinematic composition, deep blue green shadows balanced by warm amber ember light, fine organic ink accents and selectively crosshatched shadow textures, rich full color, premium tactical RPG campaign menu background, generous uncluttered negative space across the left third for title and menu, no people, no characters, no readable marks"
+    },
+    "class_type": "CLIPTextEncode"
+  },
+  "3": {
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "text, letters, logo, watermark, signature, people, character, face, portrait, UI, interface, buttons, flat cartoon, vector, chibi, lowres, blurry, bad perspective, cluttered foreground, oversaturated glow, modern city, copied existing franchise"
+    },
+    "class_type": "CLIPTextEncode"
+  },
+  "4": {
+    "inputs": {
+      "width": 1152,
+      "batch_size": 1,
+      "height": 648
+    },
+    "class_type": "EmptyLatentImage"
+  },
+  "5": {
+    "inputs": {
+      "steps": 32,
+      "latent_image": [
+        "4",
+        0
+      ],
+      "negative": [
+        "3",
+        0
+      ],
+      "seed": 821543,
+      "cfg": 6.0,
+      "positive": [
+        "2",
+        0
+      ],
+      "scheduler": "karras",
+      "sampler_name": "dpmpp_2m",
+      "model": [
+        "1",
+        0
+      ],
+      "denoise": 1.0
+    },
+    "class_type": "KSampler"
+  },
+  "6": {
+    "inputs": {
+      "samples": [
+        "5",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "class_type": "VAEDecode"
+  },
+  "7": {
+    "inputs": {
+      "filename_prefix": "HEXBOUND/production/ashen_marches_keyart_v01",
+      "images": [
+        "6",
+        0
+      ]
+    },
+    "class_type": "SaveImage"
+  }
+}

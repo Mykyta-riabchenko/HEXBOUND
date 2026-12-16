@@ -1,0 +1,86 @@
+{
+  "1": {
+    "inputs": {
+      "ckpt_name": "animagine-xl-4.0.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple"
+  },
+  "2": {
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "masterpiece, best quality, highly detailed original full-color anime manga fantasy character illustration, solo, alone, exactly one person, one subject only, an adult male Priest from a tactical fantasy RPG, full-body centered portrait from head to boots, no other characters at any scale, mature gentle face with expressive compassionate eyes, short silver hair and one fine braid at temple, dignified upright support stance, layered ivory vestments over practical light armor, deep teal sash, fine warm gold embroidery and prayer beads, one compact crescent lantern relic held at chest height with soft warm healing glow, distinctive clear silhouette, very detailed face, eyes, hair and cloth construction, organic black ink contours with varied line weight, fine directional cross-hatching in folds and shadows, richly textured materials, refined full-color cel shading, warm white, soft gold and muted teal palette, plain warm off-white studio background, original design, no existing franchise references"
+    },
+    "class_type": "CLIPTextEncode"
+  },
+  "3": {
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "multiple people, group, crowd, twin, duplicate character, background person, small person, child, chibi, monochrome, grayscale, black and white, copied character, known franchise, giant cross, paladin armor, text, letters, labels, logo, watermark, signature, flat cartoon, vector, 3d render, photo, extra limbs, extra fingers, deformed hands, cropped feet, out of frame, cluttered background"
+    },
+    "class_type": "CLIPTextEncode"
+  },
+  "4": {
+    "inputs": {
+      "batch_size": 1,
+      "height": 1216,
+      "width": 832
+    },
+    "class_type": "EmptyLatentImage"
+  },
+  "5": {
+    "inputs": {
+      "denoise": 1.0,
+      "sampler_name": "dpmpp_2m",
+      "negative": [
+        "3",
+        0
+      ],
+      "scheduler": "karras",
+      "positive": [
+        "2",
+        0
+      ],
+      "cfg": 5.8,
+      "latent_image": [
+        "4",
+        0
+      ],
+      "model": [
+        "1",
+        0
+      ],
+      "seed": 821564,
+      "steps": 36
+    },
+    "class_type": "KSampler"
+  },
+  "6": {
+    "inputs": {
+      "vae": [
+        "1",
+        2
+      ],
+      "samples": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "VAEDecode"
+  },
+  "7": {
+    "inputs": {
+      "images": [
+        "6",
+        0
+      ],
+      "filename_prefix": "HEXBOUND/production/characters/priest_fullbody_v02/priest_fullbody_v02"
+    },
+    "class_type": "SaveImage"
+  }
+}
