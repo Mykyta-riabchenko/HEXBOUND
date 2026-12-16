@@ -6,6 +6,10 @@
 
 HEXBOUND is colorful anime fantasy with expressive faces, crisp ink contours, selective dramatic hatching, clean cel shadows, and readable tactical silhouettes. Manga is a reference for expressive faces, linework, hatching, and composition only. Do not copy its characters, panels, dialogue, costumes, or exact designs. Content remains teen-appropriate: no gore, sexualized underage characters, or explicit imagery.
 
+### Owner-provided visual references
+
+The supplied black-and-white manga pages reinforce these usable visual cues: expressive eye and brow shapes; asymmetrical facial acting; hair grouped into clear masses with fine directional strands; confident outer contours with variable interior line weight; cross-hatching concentrated in shadows; and close, cinematic framing for emotional story beats. Translate these cues into original HEXBOUND faces, fantasy clothing, armor, props, and settings. Do not reproduce the reference characters, contemporary salon setting, panel layouts, dialogue, poses, or signature design details. Story cut-ins may use monochrome ink treatment; playable character and environment assets remain full-color as required by the GDD.
+
 At battle scale, the player should identify team, class role, selected/active state, threat, and major status before reading fine costume details. Presentation supports tactical decisions; VFX must leave board cells and target markers visible.
 
 ## Palette and information colors
@@ -125,7 +129,7 @@ Exact dimensions, texture compression, bone limits, polygon budgets, and import 
 
 ## Assumptions, dependencies, open questions, evidence
 
-- Assumptions: GDD v1.1 art constraints and A-08 remain active; no user manga image was provided in the workspace review, so this document uses only the described reference qualities.
+- Assumptions: GDD v1.1 art constraints and A-08 remain active; the owner-provided manga pages are style references only, interpreted through the original-design limits above.
 - Dependencies: Tech Lead's same-vignette pipeline spike; approved combat cell scale/camera; class team final icon/animation needs; narrative team's faction/region naming.
 - Open: choose pipeline after spike; lock exact palette swatches and target-device texture/animation budgets after actual screen captures and profiling.
 - Acceptance evidence: compare flat silhouettes at minimum intended battle scale, inspect 16:9 and wider landscape captures, run grayscale/color-vision overlays, and verify VFX do not cover the critical board. No art assets or device tests were created in this specification pass.
