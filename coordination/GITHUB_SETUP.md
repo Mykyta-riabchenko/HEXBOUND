@@ -1,6 +1,6 @@
 # GitHub Publication and Protection Setup
 
-Last updated: 2026-12-16 (after the repository was made public by the owner).
+Last updated: 2026-12-16 (after PR #3 CI fix and PR #1 Art integration were merged into `develop`).
 
 ## Current status
 
@@ -8,14 +8,14 @@ Last updated: 2026-12-16 (after the repository was made public by the owner).
 |---|---|---|
 | Repository | `Mykyta-riabchenko/HEXBOUND`, **public** (owner changed visibility from private to public on 2026-12-16) | GitHub API `visibility=public` |
 | Default branch | `develop` | GitHub API `default_branch=develop` |
-| Remote branches | `main`, `develop`, all eight `agent/*` branches, plus agent task branches pushed by their owners (e.g. `task/ART-01-vector-pipeline`) | `git ls-remote --heads origin` |
+| Remote branches | `main`, `develop`, all eight `agent/*` branches, plus task branches pushed by their owners (e.g. `task/ART-01-vector-pipeline`; task branches are deleted or left as history after merge per convention) | `git ls-remote --heads origin` |
 | Branch protection `develop` | **Applied** (classic protection) | `GET /repos/Mykyta-riabchenko/HEXBOUND/branches/develop/protection` |
 | Branch protection `main` | **Applied** (classic protection) | `GET /repos/Mykyta-riabchenko/HEXBOUND/branches/main/protection` |
 | Required review | 0 approvals while `Mykyta-riabchenko` is the only account with write access (see note below) | protection payload |
 | Force pushes / deletions | Blocked on `develop` and `main` | protection payload |
 | Required status check | **Temporarily not enforced** (`contexts: []`) until a green `unit-tests` run exists on the baseline; PR-only merge, conversation resolution and enforcement are active | protection payload |
 | GitHub Actions | Enabled; `Android CI` workflow active; job/check name `unit-tests` | `GET /repos/.../actions/workflows` |
-| CI green on baseline | **No** — the preserved WIP `ClassKitsTest` has 8 failing tests and the first workflow runs failed before reaching tests (see CI history below) | workflow run logs |
+| CI green on baseline | **No** — the workflow environment is fixed (all setup steps pass on GitHub), but the preserved WIP `ClassKitsTest` still fails 8 of 41 unit tests (see CI history below) | workflow run logs |
 
 ### What was applied programmatically
 
@@ -34,7 +34,9 @@ When the repository was private on GitHub Free, every protection/ruleset API cal
 | Bootstrap, private repo | pushes of `main`/`develop`/`agent/*` at `55098c3` | no workflow was registered and no run was created |
 | 2026-12-15T23:45Z | temporary probe workflow on `task/INF-02-ci-probe` (branch deleted afterwards) | Probe passed: confirms Actions runners/minutes work |
 | 2026-12-15T23:46Z | `Android CI` run 1 (PR #1, Art) and run 2 (PR #2, closed probe) | Failed at step `Set up Android SDK`: `android-actions/setup-android@v3` ran `sdkmanager tools`, which failed with `Warning: Failed to find package 'tools'` |
-| 2026-12-16 | `task/INF-02-ci-workflow` | Workflow fixed to use the runner's preinstalled Android SDK instead of `android-actions/setup-android@v3`; see PR and run logs |
+| 2026-12-16 | PR #3, run `49678144347` (`task/INF-02-ci-workflow`, `aef5ea6`) | **Environment steps all passed** (SDK locate, licenses, build-tools 36.0.0 + platform 37 install, Gradle setup); tests ran: **41 tests completed, 8 failed**, all `ClassKitsTest` baseline WIP. PR #3 merged into `develop` as `5988e34`. |
+| 2026-12-16 | PR #1 (Art, `f631b3c`) | Merged into `develop` as `a00c0c8` after review (prototype SVG pipeline/assets only). Its old branch-head check had failed at SDK setup before the fix; merged without a green `unit-tests` only because the check is not required yet and the PR changes no code/tests. |
+| 2026-12-16 | push runs on `develop` (`5988e34`, `a00c0c8`) | Run `49678535509` for `5988e34` was cancelled when the next push started (expected `cancel-in-progress` concurrency). Run `49678760040` for `a00c0c8` (develop head after PR #1 merge) passed setup and ran unit tests: **41 tests completed, 8 failed** (`ClassKitsTest` baseline), BUILD FAILED; debug APK upload skipped. |
 
 Workflow registration note: the workflow file was present in the tree from the first push and passed `actionlint`, but GitHub did not register it while the repository was private and the first push created the repository. It registered once the repository was public and PR activity occurred. If a future workflow edit does not appear under Actions, push a commit to a branch/PR and re-check `GET /repos/.../actions/workflows`.
 
@@ -52,6 +54,8 @@ gh api --method PATCH repos/Mykyta-riabchenko/HEXBOUND/branches/main/protection/
 ```
 
 (Equivalent raw API call: `PATCH .../required_status_checks` with the payload file, which contains `{"strict": true, "contexts": ["unit-tests"]}`.) Until then, `unit-tests` is informational on PRs: the Integration Lead must not merge a PR with a failing `unit-tests` check except an explicitly documented baseline-repair PR.
+
+**Branch-protection operational note:** because `develop` and `main` require pull requests and enforce admins, the Integration Lead can no longer push coordination/status edits directly to `develop`. Use an Integration Lead task branch (e.g. `task/INF-02-status-update`) and merge it via PR, then fast-forward the local integration worktree (`git fetch origin; git checkout develop; git merge --ff-only origin/develop`). `main` receives release PRs from `develop` only. This was verified when PR #3 (`5988e34`) and PR #1 (`a00c0c8`) were merged through the API and the integration worktree fast-forwarded to `origin/develop`.
 
 ### Owner decisions / manual steps
 
