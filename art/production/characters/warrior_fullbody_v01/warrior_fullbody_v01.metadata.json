@@ -1,0 +1,18 @@
+{
+  "asset_id": "warrior_fullbody_v01",
+  "prompt_id": "cc55f7b6-f0c8-4901-807e-2a4377dc5029",
+  "checkpoint": "animagine-xl-4.0.safetensors",
+  "width": 832,
+  "height": 1216,
+  "seed": 821561,
+  "steps": 32,
+  "cfg": 6.0,
+  "sampler": "dpmpp_2m",
+  "scheduler": "karras",
+  "positive_prompt": "masterpiece, best quality, highly detailed original full-color anime fantasy character concept, adult male Warrior class, full body head-to-toe with boots visible, compact powerful athletic build, alert expressive eyes and distinct tousled auburn hair, agile forward-leaning stance with no shield, practical layered charcoal scale armor and leather, one bold clay-red sash streaming short behind him, bronze rivets and hand wraps, curved single-edged sword held low in one hand, subtle momentum trail of red cloth and dust, readable clean silhouette, detailed face and hands, organic variable ink contours, selective cross-hatched shadows, refined cel shading, warm ember and muted bronze accents, plain warm off-white studio background, original design, not based on any existing character",
+  "negative_prompt": "monochrome, grayscale, black and white, copied character, known franchise, knight, shield, helmet hiding face, text, letters, labels, logo, watermark, signature, chibi, flat cartoon, vector, 3d render, photo, extra limbs, extra fingers, deformed hands, cropped feet, out of frame, cluttered background",
+  "reference_use": "Owner-provided manga images used as high-level linework and facial-expression style reference only; original character.",
+  "runtime_ready": false,
+  "status": "concept_candidate",
+  "review": "Strong forward-moving silhouette, saturated auburn and crimson accents, detailed full-body anime rendering. Sword and swept cloth are oversized and the background is not transparent; use as design concept only, not a battle sprite."
+}

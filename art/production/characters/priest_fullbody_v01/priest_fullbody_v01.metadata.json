@@ -1,0 +1,18 @@
+{
+  "asset_id": "priest_fullbody_v01",
+  "prompt_id": "da12a799-23a2-46b1-87c6-890db68742b1",
+  "checkpoint": "animagine-xl-4.0.safetensors",
+  "width": 832,
+  "height": 1216,
+  "seed": 821563,
+  "steps": 32,
+  "cfg": 6.0,
+  "sampler": "dpmpp_2m",
+  "scheduler": "karras",
+  "positive_prompt": "masterpiece, best quality, highly detailed original full-color anime fantasy character concept, adult male Priest class, full body head-to-toe with boots visible, mature gentle face with expressive calm eyes, short silver hair and a small braided temple lock, upright reassuring support stance, layered ivory and warm sand vestments over practical light armor, deep teal sash and subtle gold trim, prayer beads worked into belt, compact crescent lantern relic held at chest height with soft healing light, no oversized holy cross, distinct dignified silhouette, detailed face and hands, organic variable ink contours, selective cross-hatched shadows, refined cel shading, pearl white and warm gold highlights with muted teal shadow, plain warm off-white studio background, original design, not based on any existing character",
+  "negative_prompt": "monochrome, grayscale, black and white, copied character, known franchise, giant cross, paladin armor, text, letters, labels, logo, watermark, signature, chibi, flat cartoon, vector, 3d render, photo, extra limbs, extra fingers, deformed hands, cropped feet, out of frame, cluttered background",
+  "reference_use": "Owner-provided manga images used as high-level linework and facial-expression style reference only; original character.",
+  "runtime_ready": false,
+  "status": "rejected",
+  "review": "Generated three priest figures instead of one; do not use as a character asset."
+}

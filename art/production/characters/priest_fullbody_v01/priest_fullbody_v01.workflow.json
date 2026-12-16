@@ -1,0 +1,86 @@
+{
+  "1": {
+    "inputs": {
+      "ckpt_name": "animagine-xl-4.0.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple"
+  },
+  "2": {
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "masterpiece, best quality, highly detailed original full-color anime fantasy character concept, adult male Priest class, full body head-to-toe with boots visible, mature gentle face with expressive calm eyes, short silver hair and a small braided temple lock, upright reassuring support stance, layered ivory and warm sand vestments over practical light armor, deep teal sash and subtle gold trim, prayer beads worked into belt, compact crescent lantern relic held at chest height with soft healing light, no oversized holy cross, distinct dignified silhouette, detailed face and hands, organic variable ink contours, selective cross-hatched shadows, refined cel shading, pearl white and warm gold highlights with muted teal shadow, plain warm off-white studio background, original design, not based on any existing character"
+    },
+    "class_type": "CLIPTextEncode"
+  },
+  "3": {
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "monochrome, grayscale, black and white, copied character, known franchise, giant cross, paladin armor, text, letters, labels, logo, watermark, signature, chibi, flat cartoon, vector, 3d render, photo, extra limbs, extra fingers, deformed hands, cropped feet, out of frame, cluttered background"
+    },
+    "class_type": "CLIPTextEncode"
+  },
+  "4": {
+    "inputs": {
+      "width": 832,
+      "batch_size": 1,
+      "height": 1216
+    },
+    "class_type": "EmptyLatentImage"
+  },
+  "5": {
+    "inputs": {
+      "positive": [
+        "2",
+        0
+      ],
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "model": [
+        "1",
+        0
+      ],
+      "latent_image": [
+        "4",
+        0
+      ],
+      "seed": 821563,
+      "cfg": 6.0,
+      "negative": [
+        "3",
+        0
+      ],
+      "denoise": 1.0,
+      "steps": 32
+    },
+    "class_type": "KSampler"
+  },
+  "6": {
+    "inputs": {
+      "vae": [
+        "1",
+        2
+      ],
+      "samples": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "VAEDecode"
+  },
+  "7": {
+    "inputs": {
+      "images": [
+        "6",
+        0
+      ],
+      "filename_prefix": "HEXBOUND/production/characters/priest_fullbody_v01/priest_fullbody_v01"
+    },
+    "class_type": "SaveImage"
+  }
+}
